@@ -1,1 +1,1571 @@
-<!doctype html><html><head><meta charset=utf-8><title>GAGAN - INVICTUS</title><style>body{background:#000;color:#d4af37;font-family:Georgia,serif;display:grid;place-items:center;height:100vh;margin:0}h1{font-size:18vw;letter-spacing:.1em;text-shadow:0 0 40px #d4af37}p{color:#eee;letter-spacing:.3em}</style></head><body><div><h1>GAGAN</h1><p>INVICTUS - SILENCE SPEAKS WHEN WORDS FAIL</p></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>GAGAN — INVICTUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505; --ink:#f5efe2; --muted:#a99a7c;
+  --gold:#e8b64c; --gold2:#fff0b8; --gold3:#9a6b14;
+  --line:rgba(232,182,76,.20); --card:#0c0a07;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Manrope",system-ui,sans-serif;
+  overflow-x:clip;touch-action:pan-y;-webkit-user-select:none;user-select:none;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  -webkit-tap-highlight-color:transparent;
+}
+::selection{background:var(--gold);color:#000}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+@media(pointer:fine){body.js-cursor,body.js-cursor a,body.js-cursor button{cursor:none}}
+
+/* ambience — static gradients on their own compositor layer, zero per-frame paint */
+.ambience{position:fixed;inset:0;z-index:0;pointer-events:none;transform:translateZ(0);background:
+  radial-gradient(58rem 32rem at 86% -10%,rgba(232,182,76,.15),transparent 60%),
+  radial-gradient(46rem 28rem at -12% 52%,rgba(154,107,20,.12),transparent 60%),
+  radial-gradient(38rem 24rem at 50% 116%,rgba(232,182,76,.09),transparent 60%),
+  linear-gradient(180deg,#070605,#050505 42%,#090704)}
+/* GPU particle stage (WebGL) — never blocks touch scroll */
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;
+  touch-action:pan-y;transform:translateZ(0)}
+
+/* ---------- hand / finger cursor ---------- */
+#cursor{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;
+  width:44px;height:44px;margin:-22px 0 0 -22px;will-change:transform,opacity;
+  transition:opacity .3s ease}
+#cursor.show{opacity:1}
+#cursor .ring{position:absolute;inset:0;border-radius:50%;
+  border:1.5px solid rgba(255,240,184,.95);
+  box-shadow:0 0 18px rgba(232,182,76,.55),inset 0 0 12px rgba(232,182,76,.28);
+  transition:transform .2s cubic-bezier(.2,.9,.3,1.4),border-color .2s,background .2s}
+#cursor .ring::before{content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:1px dashed rgba(232,182,76,.55);animation:spin 7s linear infinite}
+#cursor .dot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;
+  border-radius:2px;transform:rotate(45deg);
+  background:linear-gradient(135deg,#ffffff,#bfeaff 55%,#7fd4ff);
+  box-shadow:0 0 14px 3px rgba(160,225,255,.85),0 0 10px 2px rgba(232,182,76,.6);
+  transition:transform .2s}
+#cursor.hover .ring{transform:scale(1.55);background:rgba(232,182,76,.10);border-color:var(--gold2)}
+#cursor.hover .dot{transform:rotate(45deg) scale(.6)}
+#cursor.fist .ring{transform:scale(.82);background:rgba(232,182,76,.16)}
+#cursor.pinch-near .ring{transform:scale(.78);background:rgba(232,182,76,.14)}
+#cursor.pinch .ring{transform:scale(.52);background:rgba(255,240,184,.38);border-color:#fff}
+#cursor.pinch .dot{transform:rotate(45deg) scale(1.5)}
+#cursor.scroll .ring{transform:scale(1.3);border-style:dashed;background:rgba(232,182,76,.07)}
+#cursor.click .ring{animation:clickPulse .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes clickPulse{0%{transform:scale(.55);background:rgba(255,240,184,.5)}
+  100%{transform:scale(1.9);background:transparent;opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:50;background:#030303;display:grid;place-items:center;
+  transition:opacity .4s ease,visibility .4s}
+#loader.done{opacity:0;visibility:hidden}
+.loader-ring{position:relative;width:132px;height:132px}
+.loader-ring::before{content:"";position:absolute;inset:-14px;border-radius:50%;
+  border:1px dashed rgba(232,182,76,.5);animation:spin 3.4s linear infinite}
+.loader-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.loader-ring .track{fill:none;stroke:rgba(232,182,76,.15);stroke-width:2}
+.loader-ring .prog{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;
+  stroke-dasharray:377;stroke-dashoffset:377}
+.loader-g{position:absolute;inset:0;display:grid;place-items:center;
+  font-family:"Archivo",sans-serif;font-weight:900;font-size:46px;color:var(--gold2)}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;
+  justify-content:space-between;padding:18px clamp(20px,4vw,48px);
+  background:linear-gradient(180deg,rgba(5,5,5,.82),transparent)}
+.brand{display:flex;align-items:center;gap:12px;font-family:"Archivo",sans-serif;
+  font-weight:900;letter-spacing:.34em;font-size:14px;padding:6px 0}
+.brand .mark{width:38px;height:38px;border:1.5px solid var(--gold);border-radius:50%;
+  display:grid;place-items:center;font-size:16px;letter-spacing:0;color:var(--gold);
+  box-shadow:0 0 16px rgba(232,182,76,.3)}
+.nav-ig{font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--muted);padding:12px 4px;transition:color .3s}
+.nav-ig:hover{color:var(--gold2)}
+
+/* ---------- layout ---------- */
+main{position:relative;z-index:3}
+section{padding:clamp(84px,12vw,150px) clamp(20px,6vw,72px);max-width:1320px;margin:0 auto}
+.reveal{opacity:0;transform:translateY(42px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;max-width:none;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;position:relative;overflow:hidden;
+  padding:110px 20px 96px}
+.halo{position:absolute;left:50%;top:44%;width:min(84vw,760px);aspect-ratio:1;border-radius:50%;
+  translate:-50% -50%;border:1px dashed rgba(232,182,76,.28);pointer-events:none;
+  animation:spin 46s linear infinite;will-change:transform}
+.halo::before{content:"";position:absolute;inset:9%;border-radius:50%;
+  border:1px solid rgba(232,182,76,.12)}
+.hero>*:not(.halo):not(.scroll-line){position:relative;z-index:2}
+.hero .kicker .dia{color:#e8fbff;text-shadow:0 0 14px rgba(160,225,255,.95),0 0 30px rgba(160,225,255,.5)}
+.hero .kicker{font-size:12px;font-weight:700;letter-spacing:.52em;text-indent:.52em;
+  text-transform:uppercase;color:var(--gold)}
+body.loaded .kicker{animation:rise .55s .1s ease both}
+.hero-name{font-family:"Archivo",sans-serif;font-weight:900;line-height:.92;
+  font-size:clamp(82px,19vw,268px);display:flex;justify-content:center;margin:16px 0 10px;
+  will-change:transform}
+.hero-name span{display:inline-block;opacity:0;color:transparent;
+  background:linear-gradient(180deg,#fff8dd 0%,var(--gold2) 30%,var(--gold) 56%,#7c5410 84%,var(--gold) 100%);
+  -webkit-background-clip:text;background-clip:text}
+body.loaded .hero-name span{animation:letterIn .85s cubic-bezier(.18,1.3,.3,1) both,letterFloat 4.2s ease-in-out infinite}
+.hero-name span:nth-child(1){--from:translateY(-120%) rotate(-8deg);animation-delay:.02s,1s!important}
+.hero-name span:nth-child(2){--from:translateY(120%) rotate(8deg);animation-delay:.1s,1.25s!important}
+.hero-name span:nth-child(3){--from:translateY(-120%) rotate(-8deg);animation-delay:.18s,1.5s!important}
+.hero-name span:nth-child(4){--from:translateY(120%) rotate(8deg);animation-delay:.26s,1.75s!important}
+.hero-name span:nth-child(5){--from:scale(.1) rotateY(90deg);animation-delay:.36s,2s!important}
+@keyframes letterIn{0%{opacity:0;transform:var(--from)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes letterFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-.045em)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:44px}
+body.loaded .hero-ctas{animation:rise .55s .38s ease both}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 32px;border-radius:999px;
+  font-weight:800;font-size:12px;letter-spacing:.24em;text-transform:uppercase;min-height:52px;
+  transition:transform .3s,box-shadow .3s,border-color .3s,color .3s}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3));
+  color:#140d02;box-shadow:0 10px 32px rgba(232,182,76,.32)}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 16px 42px rgba(232,182,76,.5)}
+.btn:active{transform:scale(.97)}
+.scroll-line{position:absolute;bottom:30px;left:50%;width:1px;height:52px;overflow:hidden;
+  background:rgba(232,182,76,.18);opacity:0}
+.scroll-line::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;
+  background:var(--gold2);animation:scrollDrop 1.9s ease-in-out infinite}
+body.loaded .scroll-line{animation:rise .7s .9s ease forwards}
+@keyframes scrollDrop{to{transform:translateY(340%)}}
+
+/* ---------- marquee ---------- */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:18px 0;position:relative;z-index:3;background:rgba(9,7,5,.55)}
+.marquee-track{display:flex;width:max-content;animation:marquee 22s linear infinite;will-change:transform}
+.marquee-track span{font-family:"Archivo",sans-serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(18px,3vw,30px);padding:0 24px;white-space:nowrap;color:var(--ink)}
+.marquee-track span:nth-of-type(even){color:transparent;-webkit-text-stroke:1px var(--gold)}
+.marquee-track i{color:#dff6ff;text-shadow:0 0 12px rgba(160,225,255,.9);font-style:normal;align-self:center;font-size:14px}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- work ---------- */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3.5vw,44px)}
+@media(max-width:720px){.cards{grid-template-columns:1fr}}
+.pcard{display:block;border-radius:24px;overflow:hidden;border:1px solid var(--line);
+  background:var(--card);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .5s}
+@media(min-width:721px){.pcard:nth-child(even){margin-top:56px}}
+.pcard:hover{transform:translateY(-8px);border-color:rgba(232,182,76,.55);
+  box-shadow:0 32px 72px rgba(0,0,0,.62),0 0 38px rgba(232,182,76,.18)}
+.scene{height:clamp(210px,30vw,320px);position:relative;overflow:hidden}
+.scene .orb{position:absolute;border-radius:50%;animation:orbFloat 5.5s ease-in-out infinite alternate;will-change:transform}
+.scene .ridge{position:absolute;left:-10%;right:-10%;bottom:-48%;height:76%;border-radius:50% 50% 0 0}
+.scene .stars{position:absolute;inset:0;background-image:
+  radial-gradient(2px 2px at 12% 22%,#ffeec2,transparent),radial-gradient(1.5px 1.5px at 34% 12%,#fff,transparent),
+  radial-gradient(2px 2px at 58% 30%,#ffeec2,transparent),radial-gradient(1.5px 1.5px at 76% 16%,#fff,transparent),
+  radial-gradient(2px 2px at 90% 38%,#ffeec2,transparent),radial-gradient(1.5px 1.5px at 46% 8%,#ffeec2,transparent)}
+.scene .big{position:absolute;right:16px;bottom:-6px;font-family:"Archivo",sans-serif;font-weight:900;
+  font-size:148px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(232,182,76,.4)}
+@keyframes orbFloat{from{transform:translate(0,10px)}to{transform:translate(-12px,-16px)}}
+.scene-rap{background:linear-gradient(180deg,#191104,#050403 75%)}
+.scene-rap .orb{width:150px;height:150px;right:12%;top:12%;background:radial-gradient(circle,#fff3c4,#e8b64c 45%,transparent 72%)}
+.scene-rap .ridge{background:linear-gradient(180deg,#241806,#0a0702)}
+.scene-army{background:linear-gradient(180deg,#101708,#040503 75%)}
+.scene-army .orb{width:110px;height:110px;left:14%;top:16%;background:radial-gradient(circle,#fff8dd,#d9c26a 50%,transparent 72%);animation-duration:6.4s}
+.scene-army .ridge{background:linear-gradient(180deg,#16200c,#060903)}
+.scene-style{background:linear-gradient(180deg,#150d24,#050308 75%)}
+.scene-style .orb{width:170px;height:170px;left:38%;top:6%;background:radial-gradient(circle,#ffeec2,#c99a3f 48%,transparent 72%);animation-duration:5s}
+.scene-style .ridge{background:linear-gradient(180deg,#1d1233,#08050f)}
+.scene-meehh{background:linear-gradient(180deg,#200d05,#060302 75%)}
+.scene-meehh .orb{width:130px;height:130px;right:20%;top:10%;background:radial-gradient(circle,#fff0b8,#e08a3c 50%,transparent 72%);animation-duration:4.6s}
+.scene-meehh .ridge{background:linear-gradient(180deg,#2b1407,#0b0502)}
+
+/* ---------- invictus / pillars ---------- */
+.statement{font-family:"Archivo",sans-serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(52px,11vw,140px);line-height:1;color:transparent;
+  -webkit-text-stroke:1.5px rgba(232,182,76,.75);text-align:center}
+.pillars{display:flex;justify-content:center;gap:clamp(28px,7vw,90px);flex-wrap:wrap;margin-top:58px}
+.pillar{display:flex;flex-direction:column;align-items:center;gap:16px}
+.pillar .icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);background:radial-gradient(circle at 32% 26%,rgba(255,240,184,.28),rgba(232,182,76,.05))}
+.pillar .icon svg{width:25px;height:25px;stroke:var(--gold);fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- highlights ---------- */
+.highlights{display:flex;gap:clamp(26px,6vw,64px);flex-wrap:wrap;justify-content:center}
+.hl{display:flex;flex-direction:column;align-items:center;gap:0}
+.hl .ring{position:relative;width:clamp(124px,20vw,172px);height:clamp(124px,20vw,172px);
+  border-radius:50%;padding:4px;
+  background:conic-gradient(from 210deg,var(--gold3),var(--gold2),var(--gold),var(--gold3));
+  box-shadow:0 0 32px rgba(232,182,76,.26)}
+.hl .ring::before{content:"";position:absolute;inset:-11px;border-radius:50%;
+  border:1px dashed rgba(232,182,76,.45);animation:spin 16s linear infinite}
+.hl .core{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 32%,rgba(232,182,76,.18),#070605 70%);
+  font-family:"Archivo",sans-serif;font-weight:900;letter-spacing:.16em;
+  font-size:clamp(30px,4.5vw,44px);color:#e8fbff;
+  text-shadow:0 0 18px rgba(160,225,255,.9),0 0 42px rgba(160,225,255,.45)}
+
+/* ---------- footer ---------- */
+footer{position:relative;z-index:3;text-align:center;
+  padding:clamp(90px,14vw,160px) 20px calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+footer .handle{display:inline-block;font-family:"Archivo",sans-serif;font-weight:900;
+  text-transform:uppercase;line-height:1;font-size:clamp(36px,8.6vw,112px);padding:10px 4px;
+  background:linear-gradient(180deg,#fff8dd,var(--gold) 60%,var(--gold3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  transition:transform .35s}
+footer .handle:hover{transform:scale(1.025)}
+
+/* ---------- magneto pill ---------- */
+.magnet-ui{position:fixed;right:16px;z-index:30;display:flex;flex-direction:column;
+  align-items:flex-end;gap:12px;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.magnet-pill{display:inline-flex;align-items:center;gap:11px;min-height:50px;
+  padding:7px 12px 7px 7px;border-radius:999px;border:1px solid rgba(232,182,76,.6);
+  background:rgba(14,11,7,.92);box-shadow:0 16px 40px rgba(0,0,0,.58),0 0 24px rgba(232,182,76,.24);
+  transition:transform .3s,box-shadow .3s;touch-action:manipulation}
+.magnet-pill:hover{transform:translateY(-3px);box-shadow:0 20px 46px rgba(0,0,0,.62),0 0 38px rgba(232,182,76,.45)}
+.magnet-pill:active{transform:scale(.96)}
+.magnet-pill:disabled{opacity:.6}
+.magnet-pill .cam-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 28%,var(--gold2),var(--gold) 55%,var(--gold3));color:#1a1204}
+.magnet-pill .cam-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+.magnet-pill .live-dot{width:9px;height:9px;border-radius:50%;background:#5c5340;transition:.3s}
+.magnet-ui.on .live-dot{background:#ff4d4d;animation:livePulse 1.4s ease-out infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(255,77,77,.65)}100%{box-shadow:0 0 0 11px rgba(255,77,77,0)}}
+
+/* ---------- camera permission: big VIP button + help sheet ---------- */
+.perm-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:22px;width:100%}
+body.loaded .perm-wrap{animation:rise .55s .38s ease both}
+.perm-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:13px;
+  width:min(92vw,440px);min-height:64px;padding:18px 30px;border-radius:999px;
+  font-family:"Archivo",sans-serif;font-weight:900;font-size:15px;letter-spacing:.14em;
+  text-transform:uppercase;color:#140d02;touch-action:manipulation;
+  background:linear-gradient(135deg,var(--gold2),var(--gold) 52%,var(--gold3));
+  box-shadow:0 14px 42px rgba(232,182,76,.42),inset 0 1px 0 rgba(255,248,221,.85);
+  transition:transform .3s,box-shadow .3s,opacity .3s}
+.perm-btn::before{content:"";position:absolute;inset:-7px;border-radius:999px;
+  border:1.5px dashed rgba(232,182,76,.55);pointer-events:none}
+.perm-btn::after{content:"";position:absolute;inset:0;border-radius:999px;pointer-events:none;
+  border:1.5px solid rgba(232,182,76,.7);opacity:0;will-change:transform,opacity;
+  animation:permPulse 1.9s ease-out infinite}
+@keyframes permPulse{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.09,1.32);opacity:0}}
+.perm-btn:hover{transform:translateY(-3px);box-shadow:0 20px 52px rgba(232,182,76,.58),inset 0 1px 0 rgba(255,248,221,.9)}
+.perm-btn:active{transform:scale(.97)}
+.perm-btn:disabled{opacity:.65}
+.perm-btn.live::after{animation:none;opacity:0}
+.perm-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
+.perm-note{display:none;font-size:11px;font-weight:700;letter-spacing:.3em;text-indent:.3em;
+  text-transform:uppercase;color:var(--muted);text-align:center}
+.perm-note.show{display:block}
+.perm-note .dia{color:#e8fbff;text-shadow:0 0 12px rgba(160,225,255,.9)}
+
+.perm-sheet{position:fixed;left:50%;z-index:45;width:min(94vw,460px);
+  bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,24px);opacity:0;visibility:hidden;pointer-events:none;
+  background:rgba(14,11,7,.97);border:1px solid rgba(232,182,76,.55);border-radius:26px;
+  padding:26px 24px 22px;box-shadow:0 30px 80px rgba(0,0,0,.72),0 0 42px rgba(232,182,76,.22);
+  transition:opacity .4s cubic-bezier(.2,.7,.2,1),transform .4s cubic-bezier(.2,.7,.2,1),visibility .4s}
+.perm-sheet.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.perm-sheet h3{font-family:"Archivo",sans-serif;font-weight:900;text-transform:uppercase;
+  font-size:20px;letter-spacing:.06em;color:var(--gold2);padding-right:38px}
+.perm-sheet p{margin-top:10px;font-size:14.5px;line-height:1.65;color:var(--ink)}
+.perm-sheet ol{margin:14px 0 4px 20px;font-size:14.5px;line-height:1.75;color:var(--ink)}
+.perm-sheet ol b{color:var(--gold2)}
+.perm-sheet .sheet-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.perm-retry{flex:1;min-width:180px;min-height:54px;padding:14px 22px;border-radius:999px;
+  font-family:"Archivo",sans-serif;font-weight:900;font-size:13px;letter-spacing:.16em;
+  text-transform:uppercase;color:#140d02;touch-action:manipulation;
+  background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3));
+  box-shadow:0 10px 30px rgba(232,182,76,.38);transition:transform .3s}
+.perm-retry:active{transform:scale(.97)}
+.perm-touch{flex:1;min-width:150px;min-height:54px;padding:14px 22px;border-radius:999px;
+  border:1px solid rgba(232,182,76,.55);color:var(--gold2);touch-action:manipulation;
+  font-family:"Archivo",sans-serif;font-weight:900;font-size:13px;letter-spacing:.16em;
+  text-transform:uppercase;transition:transform .3s,background .3s}
+.perm-touch:hover{background:rgba(232,182,76,.10)}
+.perm-touch:active{transform:scale(.97)}
+.perm-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);color:var(--gold2);font-size:17px;line-height:1;
+  display:grid;place-items:center;touch-action:manipulation}
+.perm-close:active{transform:scale(.94)}
+@media(max-width:640px){
+  .perm-btn{font-size:13.5px;min-height:60px;padding:16px 20px}
+  .perm-note{font-size:10px;letter-spacing:.18em;text-indent:.18em;line-height:1.9}
+  .perm-sheet{bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+/* camera feed is never shown — it only feeds hand tracking */
+.cam-hidden{position:fixed;left:0;bottom:0;width:160px;height:120px;opacity:.001;pointer-events:none;z-index:0}
+
+@media(max-width:640px){
+  .hero{padding:104px 16px 92px}
+  .btn{padding:15px 24px}
+  .magnet-ui{right:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .halo,.marquee-track,#cursor .ring::before,.hl .ring::before{animation-duration:60s}
+  .scene .orb{animation-duration:12s}
+  .reveal{transform:translateY(16px);transition-duration:.4s}
+}
+</style>
+<noscript><style>#loader{display:none!important}.hero-name span,.kicker,.hero-ctas,.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+
+<div class="ambience" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<div id="cursor" aria-hidden="true"><div class="ring"></div><div class="dot"></div></div>
+
+<div id="loader" aria-hidden="true">
+  <div class="loader-ring">
+    <svg viewBox="0 0 132 132">
+      <circle class="track" cx="66" cy="66" r="60"/>
+      <circle class="prog" id="loaderProg" cx="66" cy="66" r="60"/>
+    </svg>
+    <div class="loader-g">G</div>
+  </div>
+</div>
+
+<nav>
+  <a class="brand" href="#top" aria-label="Gagan"><span class="mark">G</span>GAGAN</a>
+  <a class="nav-ig" href="https://www.instagram.com/urzgaganzz/" target="_blank" rel="noopener">@urzgaganzz</a>
+</nav>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="halo" aria-hidden="true"></div>
+    <p class="kicker"><span class="dia">◆</span>&nbsp; Invictus &nbsp;<span class="dia">◆</span></p>
+    <h1 class="hero-name" id="heroName" aria-label="GAGAN"><span>G</span><span>A</span><span>G</span><span>A</span><span>N</span></h1>
+    <div class="hero-ctas">
+      <a class="btn btn-gold" href="#work">Enter ↓</a>
+    </div>
+    <div class="perm-wrap">
+      <button class="perm-btn" id="permBtn" type="button" aria-pressed="false" aria-label="Camera permission do">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span id="permLabel">Camera Permission</span>
+      </button>
+      <p class="perm-note" id="permNote"><span class="dia">◆</span>&nbsp; Touch mode on — ungli se chalao &nbsp;<span class="dia">◆</span></p>
+    </div>
+    <div class="scroll-line" aria-hidden="true"></div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+  <section id="work">
+    <div class="cards">
+      <a class="pcard" href="https://www.instagram.com/urzgaganzz/" target="_blank" rel="noopener">
+        <div class="scene scene-rap"><div class="stars"></div><div class="orb"></div><div class="ridge"></div><div class="big">◆</div></div>
+      </a>
+      <a class="pcard" href="https://www.instagram.com/urzgaganzz/" target="_blank" rel="noopener">
+        <div class="scene scene-army"><div class="stars"></div><div class="orb"></div><div class="ridge"></div><div class="big">◆</div></div>
+      </a>
+      <a class="pcard" href="https://www.instagram.com/urzgaganzz/" target="_blank" rel="noopener">
+        <div class="scene scene-style"><div class="stars"></div><div class="orb"></div><div class="ridge"></div><div class="big">◆</div></div>
+      </a>
+      <a class="pcard" href="https://www.instagram.com/urzgaganzz/" target="_blank" rel="noopener">
+        <div class="scene scene-meehh"><div class="stars"></div><div class="orb"></div><div class="ridge"></div><div class="big">◆</div></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="about">
+    <p class="statement reveal">Invictus</p>
+    <div class="pillars">
+      <div class="pillar reveal">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+      </div>
+      <div class="pillar reveal d1">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+      </div>
+      <div class="pillar reveal d2">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="highlights">
+    <div class="highlights">
+      <div class="hl reveal"><div class="ring"><div class="core">◆</div></div></div>
+      <div class="hl reveal d1"><div class="ring"><div class="core">◆</div></div></div>
+      <div class="hl reveal d2"><div class="ring"><div class="core">◆</div></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a class="handle" href="https://www.instagram.com/urzgaganzz/" target="_blank" rel="noopener">@urzgaganzz</a>
+</footer>
+
+<div class="perm-sheet" id="permSheet" role="dialog" aria-modal="false" aria-labelledby="permSheetTitle" aria-hidden="true">
+  <button class="perm-close" id="permClose" type="button" aria-label="Band karo">✕</button>
+  <h3 id="permSheetTitle">Camera Permission</h3>
+  <p id="permSheetMsg"></p>
+  <ol id="permSteps"></ol>
+  <p id="permSheetNote"></p>
+  <div class="sheet-actions">
+    <button class="perm-retry" id="permRetry" type="button">Camera Try Karo</button>
+    <button class="perm-touch" id="permTouch" type="button">Touch Mode</button>
+  </div>
+</div>
+
+<div class="magnet-ui" id="magnetUi">
+  <video id="camVideo" class="cam-hidden" playsinline muted autoplay aria-hidden="true" tabindex="-1"></video>
+  <button class="magnet-pill" id="magnetBtn" type="button" aria-pressed="false" aria-label="Magneto camera control">
+    <span class="cam-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+    <span class="live-dot" aria-hidden="true"></span>
+  </button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finePointer = window.matchMedia("(pointer:fine)").matches;
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function damp(cur,target,rate,dt){ return cur + (target-cur)*(1-Math.exp(-rate*dt)); }
+  function buzz(ms){ try{ if (navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+
+  /* ---------- marquee ---------- */
+  var words = ["Gagan","Invictus","@urzgaganzz"];
+  var mhtml = "";
+  for (var r=0;r<4;r++) for (var w=0;w<words.length;w++)
+    mhtml += "<span>"+words[w]+"</span><i>◆</i>";
+  document.getElementById("marqueeTrack").innerHTML = mhtml;
+
+  /* ================================================================
+     GPU PARTICLE ENGINE — WebGL instancing, ek hi draw call.
+     Hazaaron tiny golden tukde + chamakte diamonds GPU par bante hain,
+     CPU par sirf halki physics (typed arrays, zero per-frame allocation).
+     Display jitna refresh de (60/90/120/165Hz), rAF utna hi chalega —
+     frame budget itna chhota hai ki refresh kabhi atakta nahi.
+     ================================================================ */
+  var canvas = document.getElementById("stage");
+  var W=window.innerWidth, H=window.innerHeight;
+  var MAXP = 1900, MAXB = 260, MAXR = 14;
+  var TOTAL = MAXP+MAXB+MAXR;
+  /* particle state — structure-of-arrays, kabhi object nahi banta frame me */
+  var px=new Float32Array(MAXP), py=new Float32Array(MAXP),
+      pvx=new Float32Array(MAXP), pvy=new Float32Array(MAXP),
+      phx=new Float32Array(MAXP), phy=new Float32Array(MAXP),
+      pang=new Float32Array(MAXP), pva=new Float32Array(MAXP),
+      psize=new Float32Array(MAXP), ptype=new Float32Array(MAXP),
+      pphase=new Float32Array(MAXP), pdrift=new Float32Array(MAXP),
+      pcAng=new Float32Array(MAXP), pcRad=new Float32Array(MAXP),
+      pstretch=new Float32Array(MAXP), pseed=new Float32Array(MAXP);
+  var baseCount=900, activeCount=900;
+  function seedParticle(i){
+    var roll=Math.random();
+    ptype[i]= roll<.30 ? 1 : (roll<.48 ? 2 : 0);      /* 30% diamond, 18% dust, 52% gold */
+    px[i]=Math.random()*W; py[i]=Math.random()*H;
+    phx[i]=Math.random(); phy[i]=Math.random();
+    pvx[i]=(Math.random()-.5)*1.1; pvy[i]=(Math.random()-.5)*1.1;
+    pang[i]=Math.random()*6.283; pva[i]=(Math.random()-.5)*.02;
+    pphase[i]=Math.random()*6.283; pdrift[i]=.25+Math.random()*.6;
+    pcAng[i]=Math.random()*6.283;
+    pcRad[i]=3+Math.pow(Math.random(),.65)*40;
+    pseed[i]=Math.random()*100;
+    if (ptype[i]===1){ psize[i]=.9+Math.random()*1.1; pstretch[i]=1; }
+    else if (ptype[i]===2){ psize[i]=.5+Math.random()*.8; pstretch[i]=1; }
+    else { psize[i]=.5+Math.pow(Math.random(),1.7)*.9; pstretch[i]=1.7+Math.random()*.9; }
+  }
+  for (var si=0;si<MAXP;si++) seedParticle(si);
+  /* burst pool */
+  var bx=new Float32Array(MAXB), by=new Float32Array(MAXB),
+      bvx=new Float32Array(MAXB), bvy=new Float32Array(MAXB),
+      blife=new Float32Array(MAXB), bdecay=new Float32Array(MAXB),
+      bsize=new Float32Array(MAXB), btype=new Float32Array(MAXB), bHead=0;
+  /* ring pool */
+  var rx=new Float32Array(MAXR), ry=new Float32Array(MAXR),
+      rrad=new Float32Array(MAXR), rvr=new Float32Array(MAXR),
+      rlife=new Float32Array(MAXR), rHead=0;
+
+  function burst(x,y,power){
+    power=power||1;
+    var n=Math.round((reduced?14:40)*power);
+    for (var k=0;k<n;k++){
+      var i=bHead; bHead=(bHead+1)%MAXB;
+      var a=Math.random()*6.283, sp=(Math.random()*4.8+1)*power;
+      bx[i]=x; by[i]=y; bvx[i]=Math.cos(a)*sp; bvy[i]=Math.sin(a)*sp-1;
+      blife[i]=1; bdecay[i]=Math.random()*.014+.009;
+      bsize[i]=Math.random()*1.2+.5; btype[i]=Math.random()<.45?1:0;
+    }
+    var j=rHead; rHead=(rHead+1)%MAXR;
+    rx[j]=x; ry[j]=y; rrad[j]=6; rvr[j]=5.2*power; rlife[j]=1;
+  }
+  function blast(x,y,power){
+    for (var i=0;i<activeCount;i++){
+      var dx=px[i]-x, dy=py[i]-y, d2=dx*dx+dy*dy;
+      if (d2<102400 && d2>1){
+        var d=Math.sqrt(d2), f=(1-d/320)*7*power;
+        pvx[i]+=(dx/d)*f+(-dy/d)*f*.5; pvy[i]+=(dy/d)*f+(dx/d)*f*.5;
+        pva[i]+=(Math.random()-.5)*.16*power;
+      }
+    }
+  }
+  var scatterUntil=0;
+  function scatter(x,y){
+    scatterUntil=performance.now()+2600;
+    for (var i=0;i<activeCount;i++){
+      if (ptype[i]===2) continue;
+      var dx=px[i]-x, dy=py[i]-y, d2=dx*dx+dy*dy;
+      var ang=d2>16?Math.atan2(dy,dx):Math.random()*6.283;
+      ang+=(Math.random()-.5)*.55;
+      var sp=(15+Math.random()*21)*(reduced?.5:1);
+      pvx[i]=Math.cos(ang)*sp-Math.sin(ang)*sp*.3;
+      pvy[i]=Math.sin(ang)*sp+Math.cos(ang)*sp*.3;
+      pva[i]=(Math.random()-.5)*.45; phx[i]=Math.random(); phy[i]=Math.random();
+    }
+  }
+
+  /* ---------- WebGL setup (WebGL2 → WebGL1+instancing → 2D fallback) ---------- */
+  var gl=null, glExt=null, instData=new Float32Array(TOTAL*8), instBuf=null;
+  var uRes=null, uTime=null, ctx2d=null;
+  var VSH=[
+    "attribute vec2 aCorner;",
+    "attribute vec4 aData;",   /* x, y, size, angle */
+    "attribute vec4 aMisc;",   /* type, alpha, seed, stretch */
+    "uniform vec2 uRes;",
+    "varying vec2 vLocal; varying vec4 vMisc; varying float vAng;",
+    "void main(){",
+    "  float c=cos(aData.w), s=sin(aData.w);",
+    "  vec2 local=vec2(aCorner.x*aMisc.w, aCorner.y)*aData.z;",
+    "  vec2 p=aData.xy+vec2(local.x*c-local.y*s, local.x*s+local.y*c);",
+    "  vLocal=aCorner; vMisc=aMisc; vAng=aData.w;",
+    "  gl_Position=vec4(p.x/uRes.x*2.0-1.0, 1.0-p.y/uRes.y*2.0, 0.0, 1.0);",
+    "}"
+  ].join("\n");
+  var FSH=[
+    "precision mediump float;",
+    "varying vec2 vLocal; varying vec4 vMisc; varying float vAng;",
+    "uniform float uTime;",
+    "void main(){",
+    "  vec2 p=vLocal; float type=vMisc.x; float alpha=vMisc.y; float seed=vMisc.z;",
+    "  vec3 col=vec3(0.0); float a=0.0;",
+    "  float tw=0.5+0.5*sin(uTime*2.6+seed*7.0+vAng*2.0);",
+    "  if(type<0.5){",                                   /* golden shard */
+    "    float wdt=0.62-0.42*abs(p.x);",
+    "    a=smoothstep(wdt,wdt-0.35,abs(p.y))*smoothstep(1.0,0.82,abs(p.x));",
+    "    vec3 deep=vec3(0.48,0.32,0.06);",
+    "    vec3 mid=vec3(0.91,0.71,0.30);",
+    "    vec3 hi=vec3(1.0,0.94,0.72);",
+    "    col=mix(deep,mid,0.35+0.65*tw);",
+    "    col=mix(col,hi,pow(tw,3.0)*0.85);",
+    "    col*=0.75+0.45*(p.x*0.5+0.5);",
+    "  } else if(type<1.5){",                            /* diamond */
+    "    float d=abs(p.x)*1.15+abs(p.y);",
+    "    a=smoothstep(0.92,0.78,d);",
+    "    float facet=step(0.0,p.x)*0.5+step(0.0,p.y)*0.5;",
+    "    vec3 ice=mix(vec3(0.55,0.82,1.0),vec3(1.0),facet);",
+    "    ice=mix(ice,vec3(0.85,0.97,1.0),tw*0.6);",
+    "    col=ice*(0.8+0.7*pow(tw,2.0));",
+    "    float glint=pow(tw,14.0);",
+    "    float cross=max(smoothstep(0.10,0.0,abs(p.y))*smoothstep(1.0,0.1,abs(p.x)),",
+    "                    smoothstep(0.10,0.0,abs(p.x))*smoothstep(1.0,0.1,abs(p.y)));",
+    "    col+=vec3(0.9,0.98,1.0)*cross*glint*1.6;",
+    "    a=max(a,cross*glint*0.9);",
+    "  } else if(type<2.5){",                            /* dust / spark */
+    "    float d=length(p);",
+    "    a=pow(smoothstep(1.0,0.0,d),2.0);",
+    "    col=mix(vec3(0.94,0.78,0.37),vec3(0.80,0.95,1.0),step(50.0,seed));",
+    "    col*=0.55+0.65*tw;",
+    "  } else {",                                        /* ring */
+    "    float d=length(p);",
+    "    a=smoothstep(0.16,0.0,abs(d-0.88));",
+    "    col=vec3(1.0,0.90,0.63);",
+    "  }",
+    "  gl_FragColor=vec4(col*a*alpha, a*alpha);",
+    "}"
+  ].join("\n");
+  function compile(type,src){
+    var sh=gl.createShader(type); gl.shaderSource(sh,src); gl.compileShader(sh);
+    return gl.getShaderParameter(sh,gl.COMPILE_STATUS)?sh:null;
+  }
+  function initGL(){
+    try{
+      gl=canvas.getContext("webgl2",{alpha:true,antialias:false,depth:false,
+        stencil:false,powerPreference:"high-performance"})||
+         canvas.getContext("webgl",{alpha:true,antialias:false,depth:false,
+        stencil:false,powerPreference:"high-performance"});
+    }catch(e){ gl=null; }
+    if (!gl) return false;
+    if (!gl.vertexAttribDivisor){
+      glExt=gl.getExtension("ANGLE_instanced_arrays");
+      if (!glExt){ gl=null; return false; }
+    }
+    var vs=compile(gl.VERTEX_SHADER,VSH), fs=compile(gl.FRAGMENT_SHADER,FSH);
+    if (!vs||!fs){ gl=null; return false; }
+    var prog=gl.createProgram();
+    gl.attachShader(prog,vs); gl.attachShader(prog,fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog,gl.LINK_STATUS)){ gl=null; return false; }
+    gl.useProgram(prog);
+    uRes=gl.getUniformLocation(prog,"uRes");
+    uTime=gl.getUniformLocation(prog,"uTime");
+    var cornerBuf=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,cornerBuf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
+    var aCorner=gl.getAttribLocation(prog,"aCorner");
+    gl.enableVertexAttribArray(aCorner);
+    gl.vertexAttribPointer(aCorner,2,gl.FLOAT,false,0,0);
+    instBuf=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);
+    gl.bufferData(gl.ARRAY_BUFFER,instData.byteLength,gl.DYNAMIC_DRAW);
+    var aData=gl.getAttribLocation(prog,"aData");
+    var aMisc=gl.getAttribLocation(prog,"aMisc");
+    gl.enableVertexAttribArray(aData);
+    gl.vertexAttribPointer(aData,4,gl.FLOAT,false,32,0);
+    gl.enableVertexAttribArray(aMisc);
+    gl.vertexAttribPointer(aMisc,4,gl.FLOAT,false,32,16);
+    if (gl.vertexAttribDivisor){ gl.vertexAttribDivisor(aData,1); gl.vertexAttribDivisor(aMisc,1); }
+    else { glExt.vertexAttribDivisorANGLE(aData,1); glExt.vertexAttribDivisorANGLE(aMisc,1); }
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE,gl.ONE);   /* additive glow, premultiplied in shader */
+    gl.clearColor(0,0,0,0);
+    return true;
+  }
+  var useGL=initGL();
+  if (!useGL) ctx2d=canvas.getContext("2d",{alpha:true});
+  if (useGL){
+    canvas.addEventListener("webglcontextlost",function(e){ e.preventDefault(); });
+    canvas.addEventListener("webglcontextrestored",function(){
+      useGL=initGL(); if (useGL) applySize();
+    });
+  }
+
+  /* ---------- adaptive quality: FPS dekh kar khud halka/bhaari hota hai ---------- */
+  var quality=0;                              /* 0 best … 3 lightest */
+  var QCOUNT=[1,.78,.58,.42], QDPR=[1.5,1.5,1.25,1];
+  function applySize(){
+    W=window.innerWidth; H=window.innerHeight;
+    var dpr=Math.min(window.devicePixelRatio||1,QDPR[quality]);
+    canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
+    if (gl) gl.viewport(0,0,canvas.width,canvas.height);
+    if (ctx2d) ctx2d.setTransform(dpr,0,0,dpr,0,0);
+    baseCount=reduced?420:clamp(Math.round(W*H/300),820,1750);
+    activeCount=Math.round(baseCount*QCOUNT[quality]);
+  }
+  applySize();
+  var resizeTimer=null;
+  window.addEventListener("resize",function(){
+    clearTimeout(resizeTimer); resizeTimer=setTimeout(applySize,120);
+  },{passive:true});
+
+  /* ---------- control point + cursor ---------- */
+  var cursorEl=document.getElementById("cursor");
+  var ctrl={tx:-9999,ty:-9999,x:-9999,y:-9999,vx:0,vy:0,
+            active:false,source:"idle",fist:false,scroll:false,open:false,pinch:false,pinchNear:false,lastSeen:0,
+            filtX:0,filtY:0,velX:0,velY:0,lastDetect:0,hasFilt:false};
+  var cursorShown=false,cursorState="",hoverEl=null,lastHoverCheck=0;
+  var camOn=false;
+
+  function setPointerControl(x,y,source){
+    if (!ctrl.active||ctrl.x<-1000){ ctrl.x=x; ctrl.y=y; }
+    ctrl.tx=x; ctrl.ty=y; ctrl.active=true; ctrl.source=source;
+    ctrl.fist=false; ctrl.scroll=false; ctrl.open=false; ctrl.pinch=false; ctrl.pinchNear=false; ctrl.lastSeen=performance.now();
+  }
+
+  /* ---------- click at cursor ---------- */
+  var lastClickAt=0;
+  function clickAtCursor(px,py){
+    var now=performance.now();
+    if (now-lastClickAt<700) return;
+    lastClickAt=now;
+    burst(px,py,1.15); blast(px,py,.8);
+    cursorEl.classList.remove("click"); void cursorEl.offsetWidth;
+    cursorEl.classList.add("click");
+    setTimeout(function(){ cursorEl.classList.remove("click"); },480);
+    var el=document.elementFromPoint(px,py);
+    var target=el&&el.closest?el.closest("a,button"):null;
+    if (!target) return;
+    /* pinch galti se camera button par pad jaye to camera band nahi hoga */
+    if (camOn&&(target.id==="permBtn"||target.id==="magnetBtn")) return;
+    var href=target.getAttribute&&target.getAttribute("href");
+    if (href&&href.charAt(0)==="#"){
+      var dest=document.querySelector(href);
+      if (dest) dest.scrollIntoView({behavior:"smooth"});
+    } else if (href&&/^https?:/.test(href)){
+      window.location.assign(href);
+    } else {
+      target.click();
+    }
+  }
+
+  /* ================================================================
+     GESTURE — teen kaam, teen alag signal, kabhi takraav nahi:
+       INDEX + THUMB JODE = click (pinch, cursor ungli par)
+       MUTTHI BAND        = particles ikatthe
+       MUTTHI KHULI       = scatter
+       HAATH KI BACK      = scroll
+       DO UNGLI (peace)   = scroll (dusra, aur bhi saaf signal)
+     Palm/back pehle ulta padta tha: MediaPipe handedness mirrored
+     selfie image maan kar deta hai, hamara camera frame mirrored
+     nahi hai — isliye label ulta karke padhna padta hai. Wahi
+     ek galti thi jis se palm par scroll aur back par scatter hota
+     tha. Ab dono scroll signal ek hi state me jaate hain.
+     State machine hysteresis ke saath: naya gesture tabhi pakadta hai
+     jab thodi der stable rahe; beech ki ambiguous frame purani state
+     rakhti hai — isiliye ulajhta nahi.
+     ================================================================ */
+  var handScrollVel=0,handScrollUntil=0;
+  var scrollingUntil=0,touchActive=false;
+  function isScrolling(now){ return now<scrollingUntil; }
+  window.addEventListener("scroll",function(){
+    scrollingUntil=performance.now()+180;
+  },{passive:true});
+  window.addEventListener("touchstart",function(){ touchActive=true; },{passive:true});
+  window.addEventListener("touchmove",function(){ touchActive=true; },{passive:true});
+  function endTouch(){ touchActive=false; }
+  window.addEventListener("touchend",endTouch,{passive:true});
+  window.addEventListener("touchcancel",endTouch,{passive:true});
+
+  /* ---------- pointer: mouse + touch (touch scroll native rehta hai) ----------
+     Touch mode (camera na ho tab bhi full maza):
+       ungli ghumao = cursor + particles saath, swipe = scroll,
+       ungli dabaye rakho = particles ikatthe, chhodo = bikhar jayenge,
+       tap = click. Scroll shuru hote hi gather cancel — ulajhta nahi. */
+  var pNX=0,pNY=0;
+  var touchHold={id:null,x:0,y:0,timer:0,gathering:false,lastTrail:0};
+  function cancelTouchGather(scatterIt){
+    clearTimeout(touchHold.timer); touchHold.timer=0;
+    if (touchHold.gathering){
+      touchHold.gathering=false; ctrl.fist=false;
+      if (scatterIt) scatter(ctrl.x,ctrl.y);
+    }
+    touchHold.id=null;
+  }
+  window.addEventListener("pointermove",function(e){
+    pNX=e.clientX/window.innerWidth-.5; pNY=e.clientY/window.innerHeight-.5;
+    if (camOn) return;
+    if (e.pointerType==="touch"){
+      if (touchHold.id===e.pointerId&&!touchHold.gathering&&
+          Math.hypot(e.clientX-touchHold.x,e.clientY-touchHold.y)>26)
+        cancelTouchGather(false);            /* swipe hai, scroll hone do */
+      var now=performance.now();
+      if (!isScrolling(now)||touchHold.gathering)
+        setPointerControl(e.clientX,e.clientY,"touch");
+      else { ctrl.tx=e.clientX; ctrl.ty=e.clientY; ctrl.lastSeen=now; }
+      if (touchHold.gathering) ctrl.fist=true;
+      if (now-touchHold.lastTrail>110){      /* halki golden trail */
+        touchHold.lastTrail=now; burst(e.clientX,e.clientY,.32);
+      }
+      return;
+    }
+    if (e.pointerType==="mouse") document.body.classList.add("js-cursor");
+    setPointerControl(e.clientX,e.clientY,e.pointerType||"mouse");
+  },{passive:true});
+  window.addEventListener("pointerdown",function(e){
+    pNX=e.clientX/window.innerWidth-.5; pNY=e.clientY/window.innerHeight-.5;
+    if (!camOn) setPointerControl(e.clientX,e.clientY,e.pointerType||"mouse");
+    burst(e.clientX,e.clientY,.9);
+    if (!camOn&&e.pointerType==="touch"){
+      touchHold.id=e.pointerId; touchHold.x=e.clientX; touchHold.y=e.clientY;
+      touchHold.gathering=false;
+      clearTimeout(touchHold.timer);
+      touchHold.timer=setTimeout(function(){
+        if (touchHold.id===null||isScrolling(performance.now())) return;
+        touchHold.gathering=true; ctrl.fist=true; ctrl.lastSeen=performance.now();
+        burst(ctrl.x,ctrl.y,.6); buzz(12);
+      },280);
+    }
+  },{passive:true});
+  window.addEventListener("pointerup",function(e){
+    if (e.pointerType==="touch"&&touchHold.id===e.pointerId)
+      cancelTouchGather(true);               /* chhoda = scatter */
+    if (!camOn&&e.pointerType!=="mouse") ctrl.lastSeen=performance.now()-1100;
+  },{passive:true});
+  window.addEventListener("pointercancel",function(e){
+    if (e.pointerType==="touch"&&touchHold.id===e.pointerId)
+      cancelTouchGather(false);
+    if (!camOn&&e.pointerType!=="mouse") ctrl.lastSeen=performance.now()-1700;
+  },{passive:true});
+  document.documentElement.addEventListener("mouseleave",function(){
+    if (!camOn){ ctrl.active=false; ctrl.lastSeen=0; }
+  });
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener("click",function(e){
+      var dest=document.querySelector(a.getAttribute("href"));
+      if (dest){ e.preventDefault(); dest.scrollIntoView({behavior:"smooth"}); }
+    });
+  });
+
+  /* ---------- reveal ---------- */
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+  /* ---------- loader ---------- */
+  var loader=document.getElementById("loader");
+  var prog=document.getElementById("loaderProg");
+  var loadStart=null;
+  function tickLoader(ts){
+    if (!loadStart) loadStart=ts;
+    var p=Math.min(1,(ts-loadStart)/(reduced?320:560));
+    prog.style.strokeDashoffset=377*(1-(1-Math.pow(1-p,3)));
+    if (p<1) requestAnimationFrame(tickLoader);
+    else{
+      loader.classList.add("done");
+      document.body.classList.add("loaded");
+      burst(window.innerWidth/2,window.innerHeight*.42,1.3);
+      setTimeout(function(){ loader.remove(); },650);
+    }
+  }
+  requestAnimationFrame(tickLoader);
+  setTimeout(function(){
+    if (!document.body.classList.contains("loaded")){
+      loader.classList.add("done"); document.body.classList.add("loaded");
+    }
+  },2600);
+
+  /* ---------- main loop: physics + GPU draw + cursor + scroll ---------- */
+  var heroName=document.getElementById("heroName");
+  var parX=0,parY=0,lastT=performance.now();
+  var fpsAcc=0,fpsFrames=0,lastQualityAt=0;
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    var rawDt=(now-lastT)/1000; lastT=now;
+    var dt=Math.min(.05,rawDt);
+    var dt60=clamp(dt*60,.2,2.6), t=now*.001;
+
+    /* adaptive quality — frame time bada to halka, chhota to full power */
+    if (rawDt>0&&rawDt<.25){ fpsAcc+=rawDt; fpsFrames++; }
+    if (fpsFrames>=110&&now-lastQualityAt>1400){
+      var avg=fpsAcc/fpsFrames; fpsAcc=0; fpsFrames=0; lastQualityAt=now;
+      if (avg>.0195&&quality<3){ quality++; applySize(); }
+      else if (avg<.0085&&quality>0){ quality--; applySize(); }
+    }
+
+    var scrolling=isScrolling(now);
+
+    /* magnet / cursor position — hand par prediction ke saath,
+       taaki 30fps detection par bhi cursor 165Hz jaisa lage */
+    var mx,my,strength,live=false;
+    if (touchHold.gathering){ ctrl.fist=true; ctrl.lastSeen=now; }
+    if (ctrl.active&&(ctrl.source==="mouse"||now-ctrl.lastSeen<1500)){
+      var ox=ctrl.x,oy=ctrl.y,targetX=ctrl.tx,targetY=ctrl.ty,rate=28;
+      if (ctrl.source==="hand"){
+        var ahead=clamp((now-ctrl.lastDetect)/1000,0,.05)*.6;
+        targetX=ctrl.filtX+ctrl.velX*ahead;
+        targetY=ctrl.filtY+ctrl.velY*ahead;
+        rate=42;
+      }
+      ctrl.x=damp(ctrl.x,targetX,rate,dt);
+      ctrl.y=damp(ctrl.y,targetY,rate,dt);
+      ctrl.vx=ctrl.x-ox; ctrl.vy=ctrl.y-oy;
+      mx=ctrl.x; my=ctrl.y; live=true;
+      strength=scrolling?0:(ctrl.source==="hand"?1.3:1)*(reduced?.55:1);
+    } else {
+      ctrl.active=false; ctrl.fist=false; ctrl.scroll=false; ctrl.open=false; ctrl.pinch=false; ctrl.pinchNear=false;
+      mx=W*(.5+.36*Math.sin(t*.42)); my=H*(.44+.26*Math.sin(t*.63+1.4));
+      ctrl.vx*=.9; ctrl.vy*=.9;
+      strength=reduced?.14:.32;
+    }
+    if (now<handScrollUntil&&Math.abs(handScrollVel)>8){
+      window.scrollBy(0,handScrollVel*dt);
+    } else if (now>=handScrollUntil){
+      handScrollVel*=Math.pow(.001,dt);
+    }
+    var gathering=live&&ctrl.fist;
+    var handOpen=live&&ctrl.source==="hand"&&ctrl.open;
+    var R=clamp(W*.34,230,330), invR=1/R;
+
+    /* cursor DOM: sirf transform, sirf jab dikhe */
+    var show=live&&!(scrolling&&ctrl.source==="touch"&&!touchHold.gathering)&&
+                    (ctrl.source==="hand"||
+                    ctrl.source==="touch"||ctrl.source==="pen"||
+                    (finePointer&&ctrl.source==="mouse"));
+    if (show!==cursorShown){ cursorShown=show; cursorEl.classList.toggle("show",show); }
+    if (show){
+      cursorEl.style.transform="translate3d("+ctrl.x.toFixed(1)+"px,"+ctrl.y.toFixed(1)+"px,0)";
+      if (now-lastHoverCheck>90){
+        lastHoverCheck=now;
+        var el=document.elementFromPoint(ctrl.x,ctrl.y);
+        hoverEl=el&&el.closest?el.closest("a,button"):null;
+      }
+      var canHover=ctrl.source!=="hand"||!ctrl.scroll;
+      var state=(hoverEl&&canHover?"hover":"")+(ctrl.fist?" fist":"")+
+                (ctrl.scroll?" scroll":"")+(ctrl.pinch?" pinch":(ctrl.pinchNear?" pinch-near":""));
+      if (state!==cursorState){
+        cursorState=state;
+        cursorEl.classList.toggle("hover",!!hoverEl&&canHover&&!ctrl.pinch);
+        cursorEl.classList.toggle("fist",ctrl.fist&&!ctrl.pinch);
+        cursorEl.classList.toggle("scroll",ctrl.scroll&&!ctrl.fist);
+        cursorEl.classList.toggle("pinch",ctrl.pinch);
+        cursorEl.classList.toggle("pinch-near",ctrl.pinchNear&&!ctrl.pinch);
+      }
+    }
+
+    if (!reduced&&window.scrollY<window.innerHeight&&finePointer){
+      parX=damp(parX,pNX,7,dt); parY=damp(parY,pNY,7,dt);
+      heroName.style.transform="translate3d("+(parX*18).toFixed(1)+"px,"+(parY*12).toFixed(1)+"px,0)";
+    }
+
+    /* ---- physics (typed arrays, no allocation) ---- */
+    var homePull=now<scatterUntil?.0045:.0018;
+    var dampGather=Math.pow(.90,dt60), dampFree=Math.pow(.945,dt60);
+    var maxSp=gathering?30:(now<scatterUntil?36:16);
+    var orbit=t*1.35;
+    for (var i=0;i<activeCount;i++){
+      var type=ptype[i];
+      if (type===2){  /* dust: halki upar ki drift + twinkle shader me */
+        px[i]+=Math.sin(t*1.7+pphase[i])*.18*dt60;
+        py[i]-=(.22+pdrift[i]*.4)*dt60;
+        if (py[i]<-12){ py[i]=H+12; px[i]=Math.random()*W; }
+        if (px[i]<-12) px[i]=W+12; else if (px[i]>W+12) px[i]=-12;
+        continue;
+      }
+      var dx=px[i]-mx, dy=py[i]-my, d2=dx*dx+dy*dy;
+      if (gathering){
+        var ca=pcAng[i]+orbit;
+        var gx=mx+Math.cos(ca)*pcRad[i], gy=my+Math.sin(ca)*pcRad[i]*.86;
+        pvx[i]+=(gx-px[i])*.05*dt60; pvy[i]+=(gy-py[i])*.05*dt60;
+        if (d2>1){ var gd=Math.sqrt(d2);
+          pvx[i]+=(-dy/gd)*.13*dt60; pvy[i]+=(dx/gd)*.13*dt60; }
+        pvx[i]+=ctrl.vx*.07; pvy[i]+=ctrl.vy*.07;
+        pva[i]+=.01*dt60;
+      } else {
+        var hx=phx[i]*W+Math.sin(t*pdrift[i]+pphase[i])*26;
+        var hy=phy[i]*H+Math.cos(t*pdrift[i]*.83+pphase[i]*1.7)*22;
+        pvx[i]+=(hx-px[i])*homePull*dt60; pvy[i]+=(hy-py[i])*homePull*dt60;
+        if (d2<R*R&&d2>1&&strength>0){
+          var dist=Math.sqrt(d2), fall=(1-dist*invR); fall*=fall*strength;
+          if (live&&ctrl.pinchNear){
+            /* pinch ke paas particles ungliyon ki taraf khichte hain */
+            pvx[i]+=(-dx/dist)*fall*1.15*dt60;
+            pvy[i]+=(-dy/dist)*fall*1.15*dt60;
+            pvx[i]+=ctrl.vx*fall*.06; pvy[i]+=ctrl.vy*fall*.06;
+            pva[i]+=fall*.01*dt60;
+          } else if (handOpen){
+            pvx[i]+=(dx/dist)*fall*1.05*dt60;
+            pvy[i]+=(dy/dist)*fall*1.05*dt60;
+            pva[i]+=fall*.012*dt60;
+          } else {
+            pvx[i]+=(-dy/dist)*fall*.62*dt60;
+            pvy[i]+=( dx/dist)*fall*.62*dt60;
+            if (dist<56&&live){
+              var push=(1-dist/56)*strength;
+              pvx[i]+=(dx/dist)*push*.85*dt60; pvy[i]+=(dy/dist)*push*.85*dt60;
+            } else {
+              pvx[i]+=(-dx/dist)*fall*.13*dt60; pvy[i]+=(-dy/dist)*fall*.13*dt60;
+            }
+            if (live){ pvx[i]+=ctrl.vx*fall*.05; pvy[i]+=ctrl.vy*fall*.05; }
+            pva[i]+=fall*.006*dt60;
+          }
+        }
+      }
+      var dampF=gathering?dampGather:dampFree;
+      pvx[i]*=dampF; pvy[i]*=dampF;
+      var sp2=pvx[i]*pvx[i]+pvy[i]*pvy[i];
+      if (sp2>maxSp*maxSp){
+        var sc=maxSp/Math.sqrt(sp2); pvx[i]*=sc; pvy[i]*=sc;
+      }
+      px[i]+=pvx[i]*dt60; py[i]+=pvy[i]*dt60;
+      pva[i]*=Math.pow(.965,dt60);
+      pang[i]+=(pva[i]+.004)*dt60;
+    }
+
+    /* ---- fill GPU instance buffer ---- */
+    var o=0;
+    for (var a=0;a<activeCount;a++){
+      instData[o++]=px[a]; instData[o++]=py[a];
+      instData[o++]=psize[a]*(ptype[a]===1?1.35:1); instData[o++]=pang[a];
+      instData[o++]=ptype[a];
+      instData[o++]=ptype[a]===2?.32:(ptype[a]===1?.8:.72);
+      instData[o++]=pseed[a]; instData[o++]=pstretch[a];
+    }
+    var burstStart=o/8;
+    for (var b=0;b<MAXB;b++){
+      if (blife[b]>0){
+        bx[b]+=bvx[b]*dt60; by[b]+=bvy[b]*dt60; bvy[b]+=.05*dt60;
+        bvx[b]*=Math.pow(.984,dt60); bvy[b]*=Math.pow(.99,dt60);
+        blife[b]-=bdecay[b]*dt60;
+      }
+      instData[o++]=bx[b]; instData[o++]=by[b];
+      instData[o++]=bsize[b]*Math.max(blife[b],0)*(btype[b]===1?1.4:1.7);
+      instData[o++]=0;
+      instData[o++]=btype[b]===1?1:2;
+      instData[o++]=Math.max(blife[b],0);
+      instData[o++]=b*1.37; instData[o++]=1;
+    }
+    var ringStart=o/8;
+    for (var q=0;q<MAXR;q++){
+      if (rlife[q]>0){ rrad[q]+=rvr[q]*dt60; rlife[q]-=.026*dt60; }
+      instData[o++]=rx[q]; instData[o++]=ry[q];
+      instData[o++]=Math.max(rrad[q],0); instData[o++]=0;
+      instData[o++]=3; instData[o++]=Math.max(rlife[q],0)*.8;
+      instData[o++]=q; instData[o++]=1;
+    }
+    /* field ring around live hand/finger — GPU ring hi hai, alag cost nahi */
+    if (live&&(ctrl.source==="hand"||ctrl.source==="touch")
+        &&o+8<=instData.length){
+      instData[o++]=mx; instData[o++]=my;
+      instData[o++]=ctrl.pinch?26:(ctrl.fist?40:(ctrl.scroll?72:52)); instData[o++]=t*1.8;
+      instData[o++]=3; instData[o++]=.4; instData[o++]=7; instData[o++]=1;
+    }
+    var totalInst=o/8;
+
+    if (useGL){
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(uRes,W,H);
+      gl.uniform1f(uTime,t);
+      gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,instData.subarray(0,o));
+      if (gl.drawArraysInstanced) gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,totalInst);
+      else glExt.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP,0,4,totalInst);
+    } else if (ctx2d){
+      ctx2d.clearRect(0,0,W,H);
+      for (var c=0;c<activeCount;c++){
+        ctx2d.fillStyle=ptype[c]===1?"rgba(200,240,255,.9)":
+                        ptype[c]===2?"rgba(240,199,94,.4)":"rgba(232,182,76,.9)";
+        var s=psize[c]*(ptype[c]===0?pstretch[c]*.7:1);
+        ctx2d.fillRect(px[c]-s/2,py[c]-s/2,s,s);
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+
+  /* ================================================================
+     CAMERA + HAND — tap par hi start, preview kabhi nahi dikhta.
+     Detection 30/sec (halki), cursor One-Euro filter + prediction se
+     display refresh par smooth. Camera 640x480 @30fps — phone garam
+     bhi nahi hoga, lag bhi nahi.
+     ================================================================ */
+  var ui=document.getElementById("magnetUi");
+  var btn=document.getElementById("magnetBtn");
+  var video=document.getElementById("camVideo");
+  var permBtn=document.getElementById("permBtn");
+  var permLabel=document.getElementById("permLabel");
+  var permSheet=document.getElementById("permSheet");
+  var permSheetTitle=document.getElementById("permSheetTitle");
+  var permSheetMsg=document.getElementById("permSheetMsg");
+  var permRetry=document.getElementById("permRetry");
+  var permTouch=document.getElementById("permTouch");
+  var permNote=document.getElementById("permNote");
+  var permSteps=document.getElementById("permSteps");
+  var permSheetNote=document.getElementById("permSheetNote");
+  var permState="prompt";
+
+  /* ---------- environment pehchan ----------
+     Ye pehchan SIRF camera fail hone ke BAAD sahi message chunne ke
+     liye hai. Button dabte hi har browser me — Chrome, Brave, Firefox,
+     frame ke andar ho ya in-app browser — pehle asal me getUserMedia
+     try hoga. Pehle se "Chrome me kholo" bolna galat tha: shared page
+     site ko frame me kholta hai, isliye Brave me bhi wahi popup aa
+     raha tha bina camera try kiye. */
+  var ua=navigator.userAgent||"";
+  var inAppBrowser=/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|Twitter|Snapchat|TikTok|musical_ly|BytedanceWebview|MicroMessenger|; wv\)/i.test(ua);
+  var inIframe=false;
+  try{ inIframe=window.self!==window.top; }catch(e){ inIframe=true; }
+  var policyBlocks=false;
+  try{
+    var pp=document.permissionsPolicy||document.featurePolicy;
+    if (pp&&pp.allowsFeature) policyBlocks=!pp.allowsFeature("camera");
+  }catch(e){}
+  var noCamApi=!window.isSecureContext||!navigator.mediaDevices||
+               !navigator.mediaDevices.getUserMedia;
+  var camFailed=false;   /* asal try fail hua tabhi touch note dikhega */
+  var stream=null,hands=null,mode="off",starting=false;
+  var lastHandAt=0;
+  /* gesture state machine */
+  var gState="none";            /* none | fist | open | scroll */
+  var gCand="",gCandSince=0,gCandLast=0,fistSince=0;
+  var fistCursorX=0,fistCursorY=0;
+  var scrollPrevY=null,scrollPrevAt=0;
+  var pinchArmed=true,pinchFrames=0,pinchHeld=false,lastPinchAt=0;
+  var CONFIRM={fist:100,open:80,scroll:130};
+  /* motion fallback (sirf hand tracking fail ho tab) */
+  var motionCanvas=document.createElement("canvas");
+  motionCanvas.width=48; motionCanvas.height=36;
+  var motionCtx=motionCanvas.getContext("2d",{willReadFrequently:true});
+  var prevFrame=null,lastMotionAt=0;
+
+  function setUi(state){
+    ui.classList.toggle("on",state==="on");
+    btn.setAttribute("aria-pressed",state==="on"?"true":"false");
+    permBtn.setAttribute("aria-pressed",state==="on"?"true":"false");
+    permBtn.classList.toggle("live",state==="on");
+    if (state==="on") permLabel.textContent="Camera Live";
+    else if (state==="starting") permLabel.textContent="Camera Permission…";
+    else if (permState==="denied") permLabel.textContent="Camera Allow Karo";
+    else permLabel.textContent="Camera Permission";
+    if (state==="on"){
+      permNote.textContent="Pinch Click ◆ Mutthi ◆ Back Scroll";
+      permNote.classList.add("show");
+    } else {
+      permNote.textContent="◆ Touch mode on — ungli se chalao ◆";
+      permNote.classList.toggle("show",camFailed||permState==="denied");
+    }
+    btn.disabled=starting;
+    permBtn.disabled=starting; permRetry.disabled=starting;
+  }
+  /* kind: denied | busy | nocam | retry | inapp | frame | noapi
+     Ye sheet sirf asal camera try fail hone ke baad khulti hai. */
+  function showPermHelp(kind){
+    var title,msg,steps,note,retryLabel,showRetry=true;
+    if (kind==="denied"){
+      title="Camera Allow Karo";
+      msg="Permission band hai, isliye haath nahi chal raha.";
+      steps=["Address bar me <b>lock icon</b> tap karo",
+             "<b>Camera → Allow</b> karo",
+             "Phir neeche wala button dabao"];
+      note="Tab tak ungli se chalao — dabaye rakho, particles ikatthe honge.";
+      retryLabel="Phir Try Karo";
+    } else if (kind==="busy"){
+      title="Camera Busy Hai";
+      msg="Camera kisi aur app me khula hai.";
+      steps=["Dusri app me camera <b>band</b> karo",
+             "Phir neeche wala button dabao"];
+      note="Tab tak touch mode chal raha hai.";
+      retryLabel="Phir Try Karo";
+    } else if (kind==="nocam"){
+      title="Camera Nahi Mila";
+      msg="Is device par camera nahi mila.";
+      steps=["<b>Touch mode</b> se chalao — ungli ghumao, dabaye rakho, chhodo"];
+      note="";
+      retryLabel="Phir Try Karo";
+    } else if (kind==="retry"){
+      title="Ek Baar Phir";
+      msg="Camera shuru nahi hua.";
+      steps=["Neeche wala button <b>phir dabao</b>","Permission aaye to <b>Allow</b> karo"];
+      note="Tab tak touch mode chal raha hai.";
+      retryLabel="Camera Try Karo";
+    } else if (kind==="inapp"){ /* asal try fail + in-app browser */
+      title="Browser Me Kholo";
+      msg="Is app ke andar camera band rehta hai.";
+      steps=["Upar <b>⋮ menu</b> tap karo",
+             "<b>Open in Chrome / Brave</b> chuno",
+             "Wahan <b>Camera Permission</b> dabao"];
+      note="Yahan bhi chalega — ungli ghumao, dabaye rakho to particles ikatthe, chhodo to bikhar jayenge.";
+      retryLabel="Yahin Try Karo";
+    } else if (kind==="frame"){ /* asal try fail + page frame ne roka */
+      title="Camera Frame Ne Roka";
+      msg="Ye page ek frame ke andar khula hai aur us frame ne camera allow nahi kiya — tumhare browser (Chrome/Brave) ki galti nahi hai.";
+      steps=["Address bar me <b>lock icon</b> tap karke Camera <b>Allow</b> check karo",
+             "Phir neeche <b>Phir Try Karo</b> dabao",
+             "Na chale to <b>Touch Mode</b> — sab kaam ungli se hoga"];
+      note="Touch mode me ungli ghumao, dabaye rakho to particles ikatthe, chhodo to bikhar jayenge.";
+      retryLabel="Phir Try Karo";
+    } else { /* noapi — camera API hi nahi (insecure page) */
+      title="Camera Nahi Khul Sakta";
+      msg="Is page par camera ki suvidha hi nahi hai — camera sirf secure (https) page par chalta hai.";
+      steps=["<b>Touch mode</b> se chalao — ungli ghumao, dabaye rakho, chhodo"];
+      note="";
+      retryLabel="Phir Try Karo";
+    }
+    permSheetTitle.textContent=title;
+    permSheetMsg.textContent=msg;
+    permSteps.innerHTML=steps.map(function(s){ return "<li>"+s+"</li>"; }).join("");
+    permSheetNote.textContent=note;
+    permSheetNote.style.display=note?"":"none";
+    permRetry.textContent=retryLabel;
+    permRetry.style.display=showRetry?"":"none";
+    permSheet.classList.add("show");
+    permSheet.setAttribute("aria-hidden","false");
+  }
+  function hidePermHelp(){
+    permSheet.classList.remove("show");
+    permSheet.setAttribute("aria-hidden","true");
+  }
+  function checkPermissionState(){
+    if (!navigator.permissions||!navigator.permissions.query) return;
+    try{
+      navigator.permissions.query({name:"camera"}).then(function(status){
+        permState=status.state;
+        if (!camOn&&!starting) setUi("off");
+        status.onchange=function(){
+          permState=status.state;
+          if (status.state==="granted") hidePermHelp();
+          if (!camOn&&!starting) setUi("off");
+        };
+      }).catch(function(){});
+    }catch(e){}
+  }
+  var handsScriptPromise=null;
+  function loadHandsScript(){
+    if (handsScriptPromise) return handsScriptPromise;
+    /* ek CDN band/slow ho to dusra — tracking isiliye nahi rukegi */
+    var cdns=[
+      "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240",
+      "https://unpkg.com/@mediapipe/hands@0.4.1675469240"
+    ];
+    function attempt(i){
+      return new Promise(function(resolve,reject){
+        var base=cdns[i];
+        var sc=document.createElement("script");
+        sc.src=base+"/hands.js"; sc.async=true;
+        var done=false;
+        var timer=setTimeout(function(){ finish(new Error("timeout")); },9000);
+        function finish(err){
+          if (done) return; done=true; clearTimeout(timer);
+          if (!err&&typeof Hands!=="undefined"){ resolve(base); return; }
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+          if (i+1<cdns.length) attempt(i+1).then(resolve,reject);
+          else reject(err||new Error("load"));
+        }
+        sc.onload=function(){ finish(null); };
+        sc.onerror=function(){ finish(new Error("load")); };
+        document.head.appendChild(sc);
+      });
+    }
+    handsScriptPromise=attempt(0);
+    handsScriptPromise.catch(function(){ handsScriptPromise=null; });
+    return handsScriptPromise;
+  }
+  /* idle time me script preload — camera tap karte hi turant khule.
+     Permission hamesha sirf tap par hi mangi jati hai, page khulte
+     hi kabhi nahi. */
+  if (window.requestIdleCallback)
+    requestIdleCallback(function(){ loadHandsScript().catch(function(){}); },{timeout:3000});
+  else
+    setTimeout(function(){ loadHandsScript().catch(function(){}); },2500);
+
+  /* One-Euro filter: dheere haath par jitter khatm, tez haath par lag khatm */
+  function oneEuro(prev,raw,vel,dt){
+    var speed=Math.abs(vel);
+    var cutoff=1.35+0.011*speed;
+    var tau=1/(6.283*cutoff);
+    var alpha=1/(1+tau/Math.max(dt,.001));
+    return prev+alpha*(raw-prev);
+  }
+  function feedHandPoint(rawX,rawY,now){
+    if (!ctrl.hasFilt||now-ctrl.lastDetect>500){
+      ctrl.filtX=rawX; ctrl.filtY=rawY; ctrl.velX=0; ctrl.velY=0;
+      ctrl.x=rawX; ctrl.y=rawY; ctrl.hasFilt=true;
+    } else {
+      var dt=(now-ctrl.lastDetect)/1000;
+      var nx=oneEuro(ctrl.filtX,rawX,ctrl.velX,dt);
+      var ny=oneEuro(ctrl.filtY,rawY,ctrl.velY,dt);
+      var ivx=(nx-ctrl.filtX)/Math.max(dt,.001);
+      var ivy=(ny-ctrl.filtY)/Math.max(dt,.001);
+      ctrl.velX=ctrl.velX*.55+ivx*.45;
+      ctrl.velY=ctrl.velY*.55+ivy*.45;
+      ctrl.filtX=nx; ctrl.filtY=ny;
+    }
+    ctrl.tx=ctrl.filtX; ctrl.ty=ctrl.filtY;
+    ctrl.active=true; ctrl.source="hand"; ctrl.lastSeen=now; ctrl.lastDetect=now;
+  }
+
+  function onHandResults(results){
+    if (!camOn) return;
+    var lm=results.multiHandLandmarks&&results.multiHandLandmarks[0];
+    var now=performance.now();
+    if (!lm){
+      if (now-lastHandAt>700&&gState!=="none"){
+        if (gState==="fist") scatter(fistCursorX,fistCursorY);
+        gState="none"; gCand=""; scrollPrevY=null;
+        handScrollUntil=0; ctrl.fist=false; ctrl.scroll=false; ctrl.open=false;
+        ctrl.pinch=false; ctrl.pinchNear=false;
+        pinchArmed=true; pinchHeld=false; pinchFrames=0;
+      }
+      return;
+    }
+    mode="hand"; lastHandAt=now;
+    var wrist=lm[0];
+
+    /* har ungli: band (-1) / khuli (1) / beech me (0).
+       Scale-free ratio, beech me bada deadband — aadhi band ungli
+       kisi gesture ko galti se nahi chalati. */
+    var finger=[[5,8],[9,12],[13,16],[17,20]];
+    var fstate=[0,0,0,0], curled=0, extended=0;
+    for (var fi=0;fi<4;fi++){
+      var mcp=lm[finger[fi][0]], tip=lm[finger[fi][1]];
+      var knuckle=Math.hypot(mcp.x-wrist.x,mcp.y-wrist.y)||.001;
+      var ratio=Math.hypot(tip.x-wrist.x,tip.y-wrist.y)/knuckle;
+      if (ratio<1.38){ fstate[fi]=-1; curled++; }
+      else if (ratio>1.52){ fstate[fi]=1; extended++; }
+    }
+    var fistCond=fstate[0]===-1&&curled>=3;
+    /* do ungli = index+middle khuli, ring+pinky band (peace sign) */
+    var scrollCond=fstate[0]===1&&fstate[1]===1&&fstate[2]===-1&&fstate[3]===-1;
+    var openCond=fstate[0]===1&&extended>=3;
+
+    /* palm ya back: cross product (haath ki chirality) + handedness.
+       MediaPipe label mirrored selfie maan kar aata hai; hamara frame
+       mirrored nahi, isliye label ULTA hai — "Right" matlab asal me
+       left haath. Ye ulta hisaab hi sahi pehchan deta hai. Score kam
+       ho ya label na mile to back guess nahi karte. */
+    var v1x=lm[9].x-wrist.x, v1y=lm[9].y-wrist.y;
+    var v2x=lm[17].x-lm[5].x, v2y=lm[17].y-lm[5].y;
+    var cross=v1x*v2y-v1y*v2x;
+    var sinA=cross/((Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y))||.001);
+    var handedInfo=results.multiHandedness&&results.multiHandedness[0];
+    var handed=handedInfo&&handedInfo.label;
+    var handedScore=handedInfo&&typeof handedInfo.score==="number"?handedInfo.score:0;
+    var palmFacing=(handed==="Right")===(cross>0);
+    var backCond=openCond&&!scrollCond&&
+      (handed==="Left"||handed==="Right")&&handedScore>=.65&&
+      !palmFacing&&Math.abs(sinA)>.40;
+
+    /* candidate: ek time par sirf ek signal, stable rahe tabhi pakadta hai.
+       Back wale ko zyada der stable rehna padta hai (240ms) taaki
+       mutthi kholte waqt beech ki orientation scroll na chala de. */
+    var cand=fistCond?"fist":((scrollCond||backCond)?"scroll":(openCond?"open":""));
+    var candConfirm=backCond&&!scrollCond?240:CONFIRM[cand];
+    if (cand){
+      if (cand!==gCand||now-gCandLast>260){ gCand=cand; gCandSince=now; }
+      gCandLast=now;
+      if (cand!==gState&&now-gCandSince>=candConfirm){
+        var prev=gState; gState=cand;
+        if (cand==="fist"){
+          fistSince=now; buzz(12);
+          if (ctrl.hasFilt) burst(ctrl.filtX,ctrl.filtY,.45);
+        }
+        if (prev==="fist"&&cand==="open"&&!touchActive){
+          /* MUTTHI KHULI = scatter; click sirf pinch se hota hai */
+          scatter(fistCursorX,fistCursorY); buzz(18);
+        }
+        if (cand!=="scroll"){
+          scrollPrevY=null;
+          handScrollUntil=Math.min(handScrollUntil,now+50);
+        }
+      }
+    } else if (now-gCandLast>260){
+      gCand="";
+    }
+
+    /* PINCH: index tip (8) aur thumb tip (4) ki doori, haath ke size
+       (wrist 0 se middle knuckle 9) ke hisaab se — camera se door/paas
+       hone par bhi threshold wahi. Judna <0.40 = click, khulna >0.60
+       = dobara taiyaar. Do frame lagataar judna zaroori hai, isliye
+       ek noisy frame se galti wala click nahi hota. */
+    var palmScale=Math.hypot(lm[9].x-wrist.x,lm[9].y-wrist.y)||.001;
+    var pinchRatio=Math.hypot(lm[8].x-lm[4].x,lm[8].y-lm[4].y)/palmScale;
+    var pinchPossible=!fistCond&&!scrollCond&&!backCond&&gState!=="scroll";
+    ctrl.pinchNear=pinchPossible&&pinchRatio<.65;
+    ctrl.pinch=pinchPossible&&pinchRatio<.40;
+
+    /* cursor: pinch ke paas dono tips ke beech, mutthi/do-ungli me
+       palm center (stable), warna index fingertip. Gain mapping se
+       kinare tak haath le jaana nahi padta. */
+    var palmX=(lm[0].x+lm[5].x+lm[9].x+lm[13].x+lm[17].x)/5;
+    var palmY=(lm[0].y+lm[5].y+lm[9].y+lm[13].y+lm[17].y)/5;
+    var cx,cy;
+    if (ctrl.pinchNear){
+      cx=clamp((1-(lm[8].x+lm[4].x)/2-.08)/.84,0,1)*W;
+      cy=clamp(((lm[8].y+lm[4].y)/2-.06)/.88,0,1)*H;
+    } else if (gState==="fist"||gState==="scroll"||fistCond||scrollCond){
+      cx=clamp((1-palmX-.14)/.72,0,1)*W;
+      cy=clamp((palmY-.10)/.80,0,1)*H;
+    } else {
+      cx=clamp((1-lm[8].x-.08)/.84,0,1)*W;
+      cy=clamp((lm[8].y-.06)/.88,0,1)*H;
+    }
+    feedHandPoint(cx,cy,now);
+    ctrl.fist=gState==="fist";
+    ctrl.scroll=gState==="scroll";
+    ctrl.open=gState==="open";
+    if (ctrl.fist){ fistCursorX=ctrl.filtX; fistCursorY=ctrl.filtY; }
+
+    /* pinch click: 2 frame stable + cooldown + khulne par re-arm,
+       pakde rehne par double click nahi; tez haath par bhi nahi */
+    if (pinchPossible&&pinchRatio<.40){
+      pinchFrames++;
+      var handSpeed=Math.hypot(ctrl.velX,ctrl.velY);
+      if (pinchArmed&&!pinchHeld&&pinchFrames>=2&&
+          now-lastPinchAt>=600&&!touchActive&&handSpeed<1400){
+        pinchHeld=true; pinchArmed=false; lastPinchAt=now;
+        clickAtCursor(ctrl.filtX,ctrl.filtY); buzz(20);
+      }
+    } else if (pinchRatio>.60||!pinchPossible){
+      pinchFrames=0; pinchHeld=false; pinchArmed=true;
+    } else if (pinchRatio>.50){
+      pinchFrames=0;
+    }
+
+    /* BACK / DO UNGLI = SCROLL: haath upar = page neeche, jaise swipe */
+    if (gState==="scroll"&&!touchActive){
+      if (scrollPrevY!==null){
+        var ddt=now-scrollPrevAt;
+        if (ddt>0&&ddt<240){
+          var dy=ctrl.filtY-scrollPrevY;
+          if (Math.abs(dy)>1.2){
+            var vel=clamp(-dy/(ddt/1000)*1.7,-2800,2800);
+            handScrollVel=handScrollVel*.45+vel*.55;
+            handScrollUntil=now+180;
+          }
+        }
+      }
+      scrollPrevY=ctrl.filtY; scrollPrevAt=now;
+    } else {
+      scrollPrevY=null;
+    }
+  }
+
+  function startHandTracking(){
+    return loadHandsScript().then(function(base){
+      if (typeof Hands==="undefined") throw new Error("no Hands");
+      hands=new Hands({locateFile:function(f){ return base+"/"+f; }});
+      hands.setOptions({maxNumHands:1,modelComplexity:0,
+        minDetectionConfidence:.5,minTrackingConfidence:.5});
+      hands.onResults(onHandResults);
+      var busy=false,busySince=0,lastSend=0,fails=0,sendSeq=0,motionStarted=false;
+      function maybeMotion(){
+        if (fails>=6&&mode!=="hand"&&!motionStarted){
+          motionStarted=true; motionLoop();
+        }
+      }
+      (function pump(now){
+        if (!camOn||!hands) return;
+        requestAnimationFrame(pump);
+        if (document.hidden) return;
+        /* detection ~30/sec — smoothness prediction se aati hai.
+           Ek frame atak jaye (wasm hang) to watchdog use chhod kar
+           agla bhejta hai; tracking kabhi hamesha ke liye nahi rukti. */
+        if (busy){
+          if (now-busySince>4500){ busy=false; fails++; maybeMotion(); }
+          return;
+        }
+        if (video.readyState<2||now-lastSend<33) return;
+        busy=true; busySince=now; lastSend=now;
+        var id=++sendSeq, settled=false;
+        function done(ok){
+          if (settled) return; settled=true;
+          if (id===sendSeq) busy=false;
+          if (ok) fails=0; else { fails++; maybeMotion(); }
+        }
+        try{
+          var pr=hands.send({image:video});
+          if (pr&&pr.then) pr.then(function(){ done(true); },
+                                    function(){ done(false); });
+          else done(true);
+        }catch(e){ done(false); }
+      })(performance.now());
+    });
+  }
+
+  /* fallback: camera picture me movement follow (sirf cursor) */
+  function motionLoop(){
+    if (!camOn||mode==="hand") return;
+    requestAnimationFrame(motionLoop);
+    var now=performance.now();
+    if (video.readyState<2||now-lastMotionAt<66) return;
+    lastMotionAt=now;
+    var mw=motionCanvas.width,mh=motionCanvas.height;
+    motionCtx.drawImage(video,0,0,mw,mh);
+    var img;
+    try{ img=motionCtx.getImageData(0,0,mw,mh).data; }catch(e){ return; }
+    if (prevFrame){
+      var sx=0,sy=0,count=0;
+      for (var y=0;y<mh;y+=2) for (var x=0;x<mw;x+=2){
+        var idx=(y*mw+x)*4;
+        var diff=Math.abs(img[idx]-prevFrame[idx])+
+                 Math.abs(img[idx+1]-prevFrame[idx+1])+
+                 Math.abs(img[idx+2]-prevFrame[idx+2]);
+        if (diff>90){ sx+=x; sy+=y; count++; }
+      }
+      if (count>16){
+        feedHandPoint((1-(sx/count)/mw)*W,((sy/count)/mh)*H,now);
+        ctrl.fist=false; ctrl.scroll=false; ctrl.open=false; ctrl.pinch=false; ctrl.pinchNear=false;
+      }
+    } else {
+      prevFrame=new Uint8ClampedArray(img.length);
+    }
+    prevFrame.set(img);
+  }
+
+  function stopCamera(){
+    camOn=false; mode="off"; prevFrame=null;
+    if (stream){ stream.getTracks().forEach(function(tr){ tr.onended=null; tr.stop(); }); stream=null; }
+    video.srcObject=null;
+    if (hands){ try{ hands.close(); }catch(e){} hands=null; }
+    ctrl.active=false; ctrl.fist=false; ctrl.scroll=false; ctrl.open=false; ctrl.pinch=false; ctrl.pinchNear=false; ctrl.lastSeen=0; ctrl.hasFilt=false;
+    gState="none"; gCand=""; scrollPrevY=null;
+    pinchArmed=true; pinchHeld=false; pinchFrames=0;
+    handScrollVel=0; handScrollUntil=0;
+    setUi("off");
+  }
+  function requestStream(){
+    /* pehle halki setting, na mile to saada — permission wali galti
+       par dobara nahi mangte, warna browser aur sakht ho jata hai */
+    return navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"user"},width:{ideal:640},height:{ideal:480},
+             frameRate:{ideal:30}},audio:false
+    }).catch(function(err){
+      var name=err&&err.name;
+      if (name==="NotAllowedError"||name==="SecurityError"||
+          name==="NotReadableError"||name==="NotFoundError") throw err;
+      return navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false})
+        .catch(function(){ return navigator.mediaDevices.getUserMedia({video:true,audio:false}); });
+    });
+  }
+  function startCamera(){
+    if (starting||camOn) return;
+    /* API hi na ho tabhi bina try kiye guidance; warna har browser me
+       pehle asal getUserMedia try hoga. */
+    if (noCamApi){
+      camFailed=true; setUi("off");
+      showPermHelp(inAppBrowser?"inapp":"noapi");
+      return;
+    }
+    starting=true; setUi("starting");
+    loadHandsScript().catch(function(){});   /* permission ke saath-saath load */
+    requestStream().then(function(s){
+      stream=s; camOn=true; mode="starting";
+      var track=s.getVideoTracks&&s.getVideoTracks()[0];
+      if (track) track.onended=function(){
+        if (camOn){ stopCamera(); showPermHelp("retry"); }
+      };
+      video.muted=true; video.playsInline=true; video.srcObject=s;
+      var p=video.play();
+      return p&&p.catch?p.catch(function(){}):p;
+    }).then(function(){
+      starting=false; permState="granted"; camFailed=false; hidePermHelp();
+      setUi("on");
+      burst(W/2,H*.42,1.2);
+      startHandTracking().catch(function(){ motionLoop(); });
+      checkPermissionState();
+    }).catch(function(err){
+      starting=false; camOn=false; mode="off"; camFailed=true;
+      if (stream){ stream.getTracks().forEach(function(tr){ tr.onended=null; tr.stop(); }); stream=null; }
+      var name=err&&err.name;
+      if (name==="NotAllowedError"||name==="SecurityError"){
+        permState="denied";
+        /* asal try fail hua — ab sahi wajah bolo: in-app bandish,
+           frame ki bandish, ya seedha permission band. */
+        setUi("off");
+        showPermHelp(inAppBrowser?"inapp":
+                     (inIframe||policyBlocks)?"frame":"denied");
+      } else if (name==="NotReadableError"||name==="AbortError"){
+        setUi("off"); showPermHelp("busy");
+      } else if (name==="NotFoundError"||name==="OverconstrainedError"){
+        setUi("off"); showPermHelp("nocam");
+      } else {
+        setUi("off"); showPermHelp("retry");
+      }
+      checkPermissionState();
+    });
+  }
+  function toggleCamera(){
+    if (camOn){ stopCamera(); return; }
+    /* button dabte hi seedha camera try — Chrome ho, Brave ho, frame
+       ho ya in-app browser. Sheet sirf asal fail hone par aayegi. */
+    startCamera();
+  }
+  btn.addEventListener("click",toggleCamera);
+  permBtn.addEventListener("click",toggleCamera);
+  permRetry.addEventListener("click",function(){ if (!camOn) startCamera(); });
+  permTouch.addEventListener("click",function(){
+    hidePermHelp();
+    burst(W/2,H*.42,1.25); blast(W/2,H*.42,.7);
+  });
+  document.getElementById("permClose").addEventListener("click",hidePermHelp);
+  setUi("off");
+  checkPermissionState();
+  window.addEventListener("pagehide",function(){ if (camOn) stopCamera(); });
+})();
+</script>
+</body>
+</html>
