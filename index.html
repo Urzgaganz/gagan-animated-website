@@ -121,6 +121,12 @@ body.loaded .kicker{animation:rise .55s .1s ease both}
 .hero-name span{display:inline-block;opacity:0;color:transparent;
   background:linear-gradient(180deg,#fff8dd 0%,var(--gold2) 30%,var(--gold) 56%,#7c5410 84%,var(--gold) 100%);
   -webkit-background-clip:text;background-clip:text}
+body.strong .hero-name span{
+  background:linear-gradient(105deg,#7c5410 0%,var(--gold) 22%,var(--gold2) 38%,#ffffff 50%,var(--gold2) 62%,var(--gold) 78%,#7c5410 100%);
+  background-size:240% 100%;background-position:115% 0;
+  -webkit-background-clip:text;background-clip:text}
+body.strong.loaded .hero-name span{animation:letterIn .85s cubic-bezier(.18,1.3,.3,1) both,letterFloat 4.2s ease-in-out infinite,shineSweep 5.2s ease-in-out infinite}
+@keyframes shineSweep{0%,18%{background-position:115% 0}55%,100%{background-position:-15% 0}}
 body.loaded .hero-name span{animation:letterIn .85s cubic-bezier(.18,1.3,.3,1) both,letterFloat 4.2s ease-in-out infinite}
 .hero-name span:nth-child(1){--from:translateY(-120%) rotate(-8deg);animation-delay:.02s,1s!important}
 .hero-name span:nth-child(2){--from:translateY(120%) rotate(8deg);animation-delay:.1s,1.25s!important}
@@ -239,8 +245,11 @@ footer .handle:hover{transform:scale(1.025)}
 .magnet-pill .cam-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round}
 .magnet-pill .live-dot{width:9px;height:9px;border-radius:50%;background:#5c5340;transition:.3s}
-.magnet-ui.on .live-dot{background:#ff4d4d;animation:livePulse 1.4s ease-out infinite}
-@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(255,77,77,.65)}100%{box-shadow:0 0 0 11px rgba(255,77,77,0)}}
+.magnet-pill .live-dot{position:relative}
+.magnet-ui.on .live-dot{background:#ff4d4d}
+.magnet-ui.on .live-dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;
+  border:1.5px solid rgba(255,77,77,.8);animation:livePulse 1.4s ease-out infinite}
+@keyframes livePulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 
 /* ---------- camera permission: big VIP button + help sheet ---------- */
 .perm-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:22px;width:100%}
@@ -311,6 +320,20 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
   .btn{padding:15px 24px}
   .magnet-ui{right:12px}
 }
+/* kamzor phone: bhaari paint wali animation band, look wahi rehta hai */
+body.lite .halo,body.lite .hl .ring::before,body.lite #cursor .ring::before,
+body.lite .scene .orb,body.lite .perm-btn::after{animation:none!important}
+body.lite.loaded .hero-name span{animation:letterIn .7s cubic-bezier(.18,1.3,.3,1) both}
+body.lite .marquee-track{animation-duration:34s}
+body.lite .btn-gold,body.lite .perm-btn,body.lite .magnet-pill{box-shadow:0 6px 18px rgba(0,0,0,.5)}
+body.lite .pcard:hover{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+body.lite .hl .ring{box-shadow:none}
+body.lite #cursor .ring{box-shadow:0 0 8px rgba(232,182,76,.4)}
+/* tab chhupa ho to saari CSS animation ruki — battery + garam phone bache */
+body.paused .halo,body.paused .marquee-track,body.paused .scene .orb,
+body.paused .hl .ring::before,body.paused #cursor .ring::before,
+body.paused .perm-btn::after,body.paused .scroll-line::after,
+body.paused .hero-name span{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){
   .halo,.marquee-track,#cursor .ring::before,.hl .ring::before{animation-duration:60s}
   .scene .orb{animation-duration:12s}
@@ -431,6 +454,23 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(pointer:fine)").matches;
+  /* ---- phone ki taqat pehchano: kamzor par halka, taqatwar par full ----
+     hardwareConcurrency / deviceMemory har browser me nahi milte
+     (Safari/Firefox me deviceMemory nahi), isliye andaza surakshit
+     taraf rakha hai — FPS dekh kar baad me khud upar-neeche hota hai. */
+  var cores = navigator.hardwareConcurrency || 4;
+  var memGB = navigator.deviceMemory || 0;          /* 0 = pata nahi */
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
+  var coarse = window.matchMedia("(pointer:coarse)").matches;
+  var tier = 1;                                      /* 0 strong 1 medium 2 weak 3 very weak */
+  if (!coarse && cores >= 8) tier = 0;
+  else if (cores >= 8 && (memGB === 0 || memGB >= 6)) tier = 0;
+  else if (cores <= 4 || (memGB > 0 && memGB <= 2)) tier = 3;
+  else if (cores <= 6) tier = 2;
+  if (saveData && tier < 2) tier = 2;
+  if (reduced && tier < 2) tier = 2;
+  if (tier >= 2) document.body.classList.add("lite");
+  if (tier === 0) document.body.classList.add("strong");
   function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
   function damp(cur,target,rate,dt){ return cur + (target-cur)*(1-Math.exp(-rate*dt)); }
   function buzz(ms){ try{ if (navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
@@ -586,6 +626,34 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
     "  gl_FragColor=vec4(col*a*alpha, a*alpha);",
     "}"
   ].join("\n");
+  var FSH_LITE=[
+    "precision mediump float;",
+    "varying vec2 vLocal; varying vec4 vMisc; varying float vAng;",
+    "uniform float uTime;",
+    "void main(){",
+    "  vec2 p=vLocal; float type=vMisc.x; float alpha=vMisc.y; float seed=vMisc.z;",
+    "  float tw=0.5+0.5*sin(uTime*2.6+seed*7.0+vAng*2.0);",
+    "  vec3 col; float a;",
+    "  if(type<0.5){",
+    "    float wdt=0.62-0.42*abs(p.x);",
+    "    a=smoothstep(wdt,wdt-0.35,abs(p.y))*smoothstep(1.0,0.82,abs(p.x));",
+    "    col=mix(vec3(0.62,0.42,0.10),vec3(1.0,0.90,0.60),tw);",
+    "  } else if(type<1.5){",
+    "    float d=abs(p.x)*1.15+abs(p.y);",
+    "    a=smoothstep(0.92,0.78,d);",
+    "    col=mix(vec3(0.62,0.86,1.0),vec3(1.0),tw)*(0.85+0.5*tw);",
+    "  } else if(type<2.5){",
+    "    float d=length(p);",
+    "    a=pow(smoothstep(1.0,0.0,d),2.0);",
+    "    col=mix(vec3(0.94,0.78,0.37),vec3(0.80,0.95,1.0),step(50.0,seed))*(0.55+0.65*tw);",
+    "  } else {",
+    "    float d=length(p);",
+    "    a=smoothstep(0.16,0.0,abs(d-0.88));",
+    "    col=vec3(1.0,0.90,0.63);",
+    "  }",
+    "  gl_FragColor=vec4(col*a*alpha, a*alpha);",
+    "}"
+  ].join("\n");
   function compile(type,src){
     var sh=gl.createShader(type); gl.shaderSource(sh,src); gl.compileShader(sh);
     return gl.getShaderParameter(sh,gl.COMPILE_STATUS)?sh:null;
@@ -602,7 +670,7 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
       glExt=gl.getExtension("ANGLE_instanced_arrays");
       if (!glExt){ gl=null; return false; }
     }
-    var vs=compile(gl.VERTEX_SHADER,VSH), fs=compile(gl.FRAGMENT_SHADER,FSH);
+    var vs=compile(gl.VERTEX_SHADER,VSH), fs=compile(gl.FRAGMENT_SHADER,tier>=2?FSH_LITE:FSH);
     if (!vs||!fs){ gl=null; return false; }
     var prog=gl.createProgram();
     gl.attachShader(prog,vs); gl.attachShader(prog,fs); gl.linkProgram(prog);
@@ -643,16 +711,24 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
   }
 
   /* ---------- adaptive quality: FPS dekh kar khud halka/bhaari hota hai ---------- */
-  var quality=0;                              /* 0 best … 3 lightest */
-  var QCOUNT=[1,.78,.58,.42], QDPR=[1.5,1.5,1.25,1];
+  /* shuruaat halki, FPS accha raha to khud bhaari — isiliye dusre
+     (kamzor) phone par pehle second se hi lag nahi aata */
+  var quality=[1,2,3,3][tier];                /* 0 best … 3 lightest */
+  var bestQuality=[0,1,2,3][tier];            /* isse upar kabhi nahi */
+  var QCOUNT=[1,.74,.52,.36], QDPR=[1.5,1.25,1.1,1];
+  var camOn=false;
+  function updateCount(){
+    baseCount=reduced?420:clamp(Math.round(W*H/340),720,1550);
+    if (!useGL) baseCount=Math.min(baseCount,650);   /* 2D fallback halka */
+    activeCount=Math.round(baseCount*QCOUNT[quality]*(camOn?.8:1));
+  }
   function applySize(){
     W=window.innerWidth; H=window.innerHeight;
     var dpr=Math.min(window.devicePixelRatio||1,QDPR[quality]);
     canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
     if (gl) gl.viewport(0,0,canvas.width,canvas.height);
     if (ctx2d) ctx2d.setTransform(dpr,0,0,dpr,0,0);
-    baseCount=reduced?420:clamp(Math.round(W*H/300),820,1750);
-    activeCount=Math.round(baseCount*QCOUNT[quality]);
+    updateCount();
   }
   applySize();
   var resizeTimer=null;
@@ -666,7 +742,6 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
             active:false,source:"idle",fist:false,scroll:false,open:false,pinch:false,pinchNear:false,lastSeen:0,
             filtX:0,filtY:0,velX:0,velY:0,lastDetect:0,hasFilt:false};
   var cursorShown=false,cursorState="",hoverEl=null,lastHoverCheck=0;
-  var camOn=false;
 
   function setPointerControl(x,y,source){
     if (!ctrl.active||ctrl.x<-1000){ ctrl.x=x; ctrl.y=y; }
@@ -832,20 +907,26 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
   /* ---------- main loop: physics + GPU draw + cursor + scroll ---------- */
   var heroName=document.getElementById("heroName");
   var parX=0,parY=0,lastT=performance.now();
-  var fpsAcc=0,fpsFrames=0,lastQualityAt=0;
+  var fpsAcc=0,fpsFrames=0,lastQualityAt=0,goodWindows=0;
 
   function frame(now){
     requestAnimationFrame(frame);
+    if (document.hidden){ lastT=now; return; }
     var rawDt=(now-lastT)/1000; lastT=now;
     var dt=Math.min(.05,rawDt);
     var dt60=clamp(dt*60,.2,2.6), t=now*.001;
 
-    /* adaptive quality — frame time bada to halka, chhota to full power */
-    if (rawDt>0&&rawDt<.25){ fpsAcc+=rawDt; fpsFrames++; }
-    if (fpsFrames>=110&&now-lastQualityAt>1400){
-      var avg=fpsAcc/fpsFrames; fpsAcc=0; fpsFrames=0; lastQualityAt=now;
-      if (avg>.0195&&quality<3){ quality++; applySize(); }
-      else if (avg<.0085&&quality>0){ quality--; applySize(); }
+    /* adaptive quality — lag dikha to turant halka, lagataar smooth
+       raha (do window) tabhi ek kadam bhaari. Camera chalte waqt
+       upar nahi badhta, haath ki pehchan ko saans milti hai. */
+    if (rawDt>0&&rawDt<.25&&now>1600){ fpsAcc+=rawDt; fpsFrames++; }
+    if (fpsFrames>=80){
+      var avg=fpsAcc/fpsFrames; fpsAcc=0; fpsFrames=0;
+      if (avg>.021&&quality<3&&now-lastQualityAt>900){
+        quality++; goodWindows=0; lastQualityAt=now; applySize();
+      } else if (avg<.0178&&quality>bestQuality&&!camOn&&now-lastQualityAt>2200){
+        if (++goodWindows>=2){ quality--; goodWindows=0; lastQualityAt=now; applySize(); }
+      } else if (avg>=.0178) goodWindows=0;
     }
 
     var scrolling=isScrolling(now);
@@ -857,7 +938,7 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
     if (ctrl.active&&(ctrl.source==="mouse"||now-ctrl.lastSeen<1500)){
       var ox=ctrl.x,oy=ctrl.y,targetX=ctrl.tx,targetY=ctrl.ty,rate=28;
       if (ctrl.source==="hand"){
-        var ahead=clamp((now-ctrl.lastDetect)/1000,0,.05)*.6;
+        var ahead=clamp((now-ctrl.lastDetect)/1000,0,.09)*.7;
         targetX=ctrl.filtX+ctrl.velX*ahead;
         targetY=ctrl.filtY+ctrl.velY*ahead;
         rate=42;
@@ -986,26 +1067,26 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
       instData[o++]=ptype[a]===2?.32:(ptype[a]===1?.8:.72);
       instData[o++]=pseed[a]; instData[o++]=pstretch[a];
     }
-    var burstStart=o/8;
     for (var b=0;b<MAXB;b++){
-      if (blife[b]>0){
-        bx[b]+=bvx[b]*dt60; by[b]+=bvy[b]*dt60; bvy[b]+=.05*dt60;
-        bvx[b]*=Math.pow(.984,dt60); bvy[b]*=Math.pow(.99,dt60);
-        blife[b]-=bdecay[b]*dt60;
-      }
+      if (blife[b]<=0) continue;
+      bx[b]+=bvx[b]*dt60; by[b]+=bvy[b]*dt60; bvy[b]+=.05*dt60;
+      bvx[b]*=Math.pow(.984,dt60); bvy[b]*=Math.pow(.99,dt60);
+      blife[b]-=bdecay[b]*dt60;
+      if (blife[b]<=0) continue;
       instData[o++]=bx[b]; instData[o++]=by[b];
-      instData[o++]=bsize[b]*Math.max(blife[b],0)*(btype[b]===1?1.4:1.7);
+      instData[o++]=bsize[b]*blife[b]*(btype[b]===1?1.4:1.7);
       instData[o++]=0;
       instData[o++]=btype[b]===1?1:2;
-      instData[o++]=Math.max(blife[b],0);
+      instData[o++]=blife[b];
       instData[o++]=b*1.37; instData[o++]=1;
     }
-    var ringStart=o/8;
     for (var q=0;q<MAXR;q++){
-      if (rlife[q]>0){ rrad[q]+=rvr[q]*dt60; rlife[q]-=.026*dt60; }
+      if (rlife[q]<=0) continue;
+      rrad[q]+=rvr[q]*dt60; rlife[q]-=.026*dt60;
+      if (rlife[q]<=0) continue;
       instData[o++]=rx[q]; instData[o++]=ry[q];
-      instData[o++]=Math.max(rrad[q],0); instData[o++]=0;
-      instData[o++]=3; instData[o++]=Math.max(rlife[q],0)*.8;
+      instData[o++]=rrad[q]; instData[o++]=0;
+      instData[o++]=3; instData[o++]=rlife[q]*.8;
       instData[o++]=q; instData[o++]=1;
     }
     /* field ring around live hand/finger — GPU ring hi hai, alag cost nahi */
@@ -1057,6 +1138,8 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
   var permSteps=document.getElementById("permSteps");
   var permSheetNote=document.getElementById("permSheetNote");
   var permState="prompt";
+  var trackingState="off";   /* off | loading | hand | motion */
+  var handsReady=false;
 
   /* ---------- environment pehchan ----------
      Ye pehchan SIRF camera fail hone ke BAAD sahi message chunne ke
@@ -1102,7 +1185,10 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
     else if (permState==="denied") permLabel.textContent="Camera Allow Karo";
     else permLabel.textContent="Camera Permission";
     if (state==="on"){
-      permNote.textContent="Pinch Click ◆ Mutthi ◆ Back Scroll";
+      permNote.textContent=
+        trackingState==="loading" ? "Haath taiyaar ho raha hai ◆ ungli se chalao" :
+        trackingState==="motion"  ? "Motion mode ◆ haath ghumao" :
+                                    "Pinch Click ◆ Mutthi ◆ Back Scroll";
       permNote.classList.add("show");
     } else {
       permNote.textContent="◆ Touch mode on — ungli se chalao ◆";
@@ -1207,7 +1293,7 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
         var sc=document.createElement("script");
         sc.src=base+"/hands.js"; sc.async=true;
         var done=false;
-        var timer=setTimeout(function(){ finish(new Error("timeout")); },9000);
+        var timer=setTimeout(function(){ finish(new Error("timeout")); },tier>=2?6000:8000);
         function finish(err){
           if (done) return; done=true; clearTimeout(timer);
           if (!err&&typeof Hands!=="undefined"){ resolve(base); return; }
@@ -1227,10 +1313,12 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
   /* idle time me script preload — camera tap karte hi turant khule.
      Permission hamesha sirf tap par hi mangi jati hai, page khulte
      hi kabhi nahi. */
-  if (window.requestIdleCallback)
-    requestIdleCallback(function(){ loadHandsScript().catch(function(){}); },{timeout:3000});
-  else
-    setTimeout(function(){ loadHandsScript().catch(function(){}); },2500);
+  if (tier<2&&!saveData){
+    if (window.requestIdleCallback)
+      requestIdleCallback(function(){ loadHandsScript().catch(function(){}); },{timeout:4000});
+    else
+      setTimeout(function(){ loadHandsScript().catch(function(){}); },3000);
+  }
 
   /* One-Euro filter: dheere haath par jitter khatm, tez haath par lag khatm */
   function oneEuro(prev,raw,vel,dt){
@@ -1273,6 +1361,7 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
       return;
     }
     mode="hand"; lastHandAt=now;
+    if (trackingState!=="hand"){ trackingState="hand"; setUi("on"); }
     var wrist=lm[0];
 
     /* har ungli: band (-1) / khuli (1) / beech me (0).
@@ -1404,40 +1493,59 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
     }
   }
 
+  /* Haath ki pehchan kabhi screen ko freeze nahi karegi:
+     - camera frame chhota karke bhejte hain (256–384px), inference halka
+     - kamzor phone par 15–18 fps, taqatwar par 30 fps
+     - ek inference jitna time le, uske baad utni saans (gap) — main
+       thread kabhi lagataar band nahi rehta, particles chalte rehte hain
+     - frame atak jaye to watchdog chhod deta hai, motion fallback hai */
+  var pumpToken=0;
+  var handCanvas=document.createElement("canvas");
+  var handCtx=handCanvas.getContext("2d");
   function startHandTracking(){
+    var token=++pumpToken;
     return loadHandsScript().then(function(base){
+      if (token!==pumpToken||!camOn) return;
       if (typeof Hands==="undefined") throw new Error("no Hands");
       hands=new Hands({locateFile:function(f){ return base+"/"+f; }});
       hands.setOptions({maxNumHands:1,modelComplexity:0,
         minDetectionConfidence:.5,minTrackingConfidence:.5});
       hands.onResults(onHandResults);
-      var busy=false,busySince=0,lastSend=0,fails=0,sendSeq=0,motionStarted=false;
-      function maybeMotion(){
-        if (fails>=6&&mode!=="hand"&&!motionStarted){
-          motionStarted=true; motionLoop();
-        }
-      }
+      var busy=false,busySince=0,lastSend=0,lastFinish=0,sendDur=40;
+      var fails=0,sendSeq=0;
+      var minInterval=[33,40,55,66][tier];     /* 30 / 25 / 18 / 15 fps */
+      var minGap=[10,18,30,45][tier];
+      var targetW=[384,320,288,256][tier];
       (function pump(now){
-        if (!camOn||!hands) return;
+        if (token!==pumpToken||!camOn||!hands) return;
         requestAnimationFrame(pump);
-        if (document.hidden) return;
-        /* detection ~30/sec — smoothness prediction se aati hai.
-           Ek frame atak jaye (wasm hang) to watchdog use chhod kar
-           agla bhejta hai; tracking kabhi hamesha ke liye nahi rukti. */
-        if (busy){
-          if (now-busySince>4500){ busy=false; fails++; maybeMotion(); }
-          return;
+        if (document.hidden||busy&&now-busySince<=4500) return;
+        if (busy){ busy=false; fails++; lastFinish=now; return; }
+        if (video.readyState<2||now-lastSend<minInterval) return;
+        if (now-lastFinish<clamp(sendDur*.6,minGap,70)) return;
+        var vw=video.videoWidth||640, vh=video.videoHeight||480;
+        var th=Math.max(2,Math.round(targetW*vh/vw));
+        if (handCanvas.width!==targetW||handCanvas.height!==th){
+          handCanvas.width=targetW; handCanvas.height=th;
         }
-        if (video.readyState<2||now-lastSend<33) return;
+        try{ handCtx.drawImage(video,0,0,targetW,th); }catch(e){ return; }
         busy=true; busySince=now; lastSend=now;
-        var id=++sendSeq, settled=false;
+        var id=++sendSeq, settled=false, startAt=performance.now();
         function done(ok){
           if (settled) return; settled=true;
           if (id===sendSeq) busy=false;
-          if (ok) fails=0; else { fails++; maybeMotion(); }
+          lastFinish=performance.now();
+          sendDur=sendDur*.6+(lastFinish-startAt)*.4;
+          if (ok){ fails=0; handsReady=true; }
+          else{
+            fails++;
+            if (fails>=6&&trackingState==="loading"){
+              trackingState="motion"; setUi("on"); motionLoop();
+            }
+          }
         }
         try{
-          var pr=hands.send({image:video});
+          var pr=hands.send({image:handCanvas});
           if (pr&&pr.then) pr.then(function(){ done(true); },
                                     function(){ done(false); });
           else done(true);
@@ -1447,37 +1555,44 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
   }
 
   /* fallback: camera picture me movement follow (sirf cursor) */
+  var motionRunning=false;
   function motionLoop(){
-    if (!camOn||mode==="hand") return;
-    requestAnimationFrame(motionLoop);
-    var now=performance.now();
-    if (video.readyState<2||now-lastMotionAt<66) return;
-    lastMotionAt=now;
-    var mw=motionCanvas.width,mh=motionCanvas.height;
-    motionCtx.drawImage(video,0,0,mw,mh);
-    var img;
-    try{ img=motionCtx.getImageData(0,0,mw,mh).data; }catch(e){ return; }
-    if (prevFrame){
-      var sx=0,sy=0,count=0;
-      for (var y=0;y<mh;y+=2) for (var x=0;x<mw;x+=2){
-        var idx=(y*mw+x)*4;
-        var diff=Math.abs(img[idx]-prevFrame[idx])+
-                 Math.abs(img[idx+1]-prevFrame[idx+1])+
-                 Math.abs(img[idx+2]-prevFrame[idx+2]);
-        if (diff>90){ sx+=x; sy+=y; count++; }
+    if (motionRunning) return;
+    motionRunning=true;
+    (function step(){
+      if (!camOn||mode==="hand"||(handsReady&&trackingState!=="motion")){ motionRunning=false; return; }
+      requestAnimationFrame(step);
+      if (document.hidden) return;
+      var now=performance.now();
+      if (video.readyState<2||now-lastMotionAt<(tier>=2?84:66)) return;
+      lastMotionAt=now;
+      var mw=motionCanvas.width,mh=motionCanvas.height;
+      try{ motionCtx.drawImage(video,0,0,mw,mh); }catch(e){ return; }
+      var img;
+      try{ img=motionCtx.getImageData(0,0,mw,mh).data; }catch(e){ return; }
+      if (prevFrame){
+        var sx=0,sy=0,count=0;
+        for (var y=0;y<mh;y+=2) for (var x=0;x<mw;x+=2){
+          var idx=(y*mw+x)*4;
+          var diff=Math.abs(img[idx]-prevFrame[idx])+
+                   Math.abs(img[idx+1]-prevFrame[idx+1])+
+                   Math.abs(img[idx+2]-prevFrame[idx+2]);
+          if (diff>90){ sx+=x; sy+=y; count++; }
+        }
+        if (count>16){
+          feedHandPoint((1-(sx/count)/mw)*W,((sy/count)/mh)*H,now);
+          ctrl.fist=false; ctrl.scroll=false; ctrl.open=false; ctrl.pinch=false; ctrl.pinchNear=false;
+        }
+      } else {
+        prevFrame=new Uint8ClampedArray(img.length);
       }
-      if (count>16){
-        feedHandPoint((1-(sx/count)/mw)*W,((sy/count)/mh)*H,now);
-        ctrl.fist=false; ctrl.scroll=false; ctrl.open=false; ctrl.pinch=false; ctrl.pinchNear=false;
-      }
-    } else {
-      prevFrame=new Uint8ClampedArray(img.length);
-    }
-    prevFrame.set(img);
+      prevFrame.set(img);
+    })();
   }
 
   function stopCamera(){
     camOn=false; mode="off"; prevFrame=null;
+    pumpToken++; trackingState="off"; handsReady=false; updateCount();
     if (stream){ stream.getTracks().forEach(function(tr){ tr.onended=null; tr.stop(); }); stream=null; }
     video.srcObject=null;
     if (hands){ try{ hands.close(); }catch(e){} hands=null; }
@@ -1488,11 +1603,16 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
     setUi("off");
   }
   function requestStream(){
-    /* pehle halki setting, na mile to saada — permission wali galti
-       par dobara nahi mangte, warna browser aur sakht ho jata hai */
-    return navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:"user"},width:{ideal:640},height:{ideal:480},
-             frameRate:{ideal:30}},audio:false
+    /* kamzor phone: chhota frame, kam fps — garam bhi nahi, lag bhi nahi.
+       Permission wali galti par dobara nahi mangte, warna browser aur
+       sakht ho jata hai. Kuch browser getUserMedia par atak jate hain,
+       isliye 20s watchdog: der se aaya stream turant band kar dete hain. */
+    var camW=[640,480,320,320][tier], camH=[480,360,240,240][tier];
+    var camFps=[30,30,24,20][tier];
+    var timedOut=false;
+    var p=navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"user"},width:{ideal:camW},height:{ideal:camH},
+             frameRate:{ideal:camFps}},audio:false
     }).catch(function(err){
       var name=err&&err.name;
       if (name==="NotAllowedError"||name==="SecurityError"||
@@ -1500,6 +1620,15 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
       return navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false})
         .catch(function(){ return navigator.mediaDevices.getUserMedia({video:true,audio:false}); });
     });
+    p.then(function(s){
+      if (timedOut) s.getTracks().forEach(function(tr){ tr.stop(); });
+    },function(){});
+    return Promise.race([p,new Promise(function(_,reject){
+      setTimeout(function(){
+        timedOut=true;
+        var e=new Error("camera timeout"); e.name="TimeoutError"; reject(e);
+      },20000);
+    })]);
   }
   function startCamera(){
     if (starting||camOn) return;
@@ -1513,20 +1642,42 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
     starting=true; setUi("starting");
     loadHandsScript().catch(function(){});   /* permission ke saath-saath load */
     requestStream().then(function(s){
-      stream=s; camOn=true; mode="starting";
+      stream=s; camOn=true; mode="motion"; updateCount();
       var track=s.getVideoTracks&&s.getVideoTracks()[0];
       if (track) track.onended=function(){
         if (camOn){ stopCamera(); showPermHelp("retry"); }
       };
       video.muted=true; video.playsInline=true; video.srcObject=s;
       var p=video.play();
-      return p&&p.catch?p.catch(function(){}):p;
+      /* kuch browser me play() ka promise kabhi resolve nahi hota —
+         3s se zyada us par atke nahi rahenge */
+      if (p&&p.then) return Promise.race([
+        p.catch(function(){}),
+        new Promise(function(r){ setTimeout(r,3000); })
+      ]);
+      return p;
     }).then(function(){
       starting=false; permState="granted"; camFailed=false; hidePermHelp();
+      trackingState="loading"; handsReady=false;
       setUi("on");
       burst(W/2,H*.42,1.2);
-      startHandTracking().catch(function(){ motionLoop(); });
+      motionLoop();            /* model load hote tak haath-motion chalega */
       checkPermissionState();
+      /* model ka bhaari kaam UI paint hone ke BAAD, alag tick me —
+         permission ke baad screen ek jagah atki nahi lagegi */
+      setTimeout(function(){
+        if (!camOn) return;
+        setTimeout(function(){   /* watchdog: CDN/model slow ho to motion hi sahi */
+          if (camOn&&trackingState==="loading"&&!handsReady){
+            trackingState="motion"; setUi("on"); motionLoop();
+          }
+        },12000);
+        startHandTracking().catch(function(){
+          if (camOn&&trackingState!=="hand"){
+            trackingState="motion"; setUi("on"); motionLoop();
+          }
+        });
+      },450);
     }).catch(function(err){
       starting=false; camOn=false; mode="off"; camFailed=true;
       if (stream){ stream.getTracks().forEach(function(tr){ tr.onended=null; tr.stop(); }); stream=null; }
@@ -1565,6 +1716,9 @@ body.loaded .perm-wrap{animation:rise .55s .38s ease both}
   setUi("off");
   checkPermissionState();
   window.addEventListener("pagehide",function(){ if (camOn) stopCamera(); });
+  document.addEventListener("visibilitychange",function(){
+    document.body.classList.toggle("paused",document.hidden);
+  });
 })();
 </script>
 </body>
